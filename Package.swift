@@ -51,15 +51,7 @@ let package = Package(
             url: "https://github.com/rule-codes/ownership-shared",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/memory",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/memory-allocation",
-            branch: "main",
-            traits: ["MemorySmall", "MemoryAllocatorArena", "MemoryInline"]
-        ),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
         .package(
             url: "https://github.com/rule-codes/index",
             branch: "main"
@@ -97,7 +89,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Index", package: "index"),
                 .product(
@@ -130,7 +122,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Index", package: "index"),
                 .product(
@@ -154,10 +146,10 @@ let package = Package(
                 .product(name: "Store", package: "store"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Storage", package: "storage"),
-                .product(name: "Memory Small", package: "memory-allocation"),
+                .product(name: "Memory Small", package: "memory"),
             ]
         ),
 
@@ -189,7 +181,7 @@ let package = Package(
                     name: "Ordinal",
                     package: "ordinal"
                 ),
-                .product(name: "Memory Small", package: "memory-allocation"),
+                .product(name: "Memory Small", package: "memory"),
                 .product(name: "Storage", package: "storage"),
             ]
         ),
