@@ -34,22 +34,11 @@ let package = Package(
             url: "https://github.com/rule-codes/queue",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/buffer",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/buffer-ring",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Ring", "Shared"]),
         .package(
             url: "https://github.com/rule-codes/storage",
             branch: "main",
             traits: ["Generational", "Memory"]
-        ),
-        .package(
-            url: "https://github.com/rule-codes/ownership-shared",
-            branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
         .package(
@@ -76,30 +65,14 @@ let package = Package(
             dependencies: [
                 .product(name: "Queue Primitive", package: "queue"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
-                .product(
-                    name: "Buffer Ring Bounded Primitive",
-                    package: "buffer-ring"
-                ),
+                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Store", package: "store"),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
+                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Index", package: "index"),
-                .product(
-                    name: "Ordinal",
-                    package: "ordinal"
-                ),
-                .product(
-                    name: "Affine",
-                    package: "affine"
-                ),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Affine", package: "affine"),
                 .product(name: "Storage", package: "storage"),
             ]
         ),
@@ -109,30 +82,14 @@ let package = Package(
             dependencies: [
                 .target(name: "Queue DoubleEnded Primitive"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
-                .product(
-                    name: "Buffer Ring Bounded Primitive",
-                    package: "buffer-ring"
-                ),
+                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Store", package: "store"),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
+                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Index", package: "index"),
-                .product(
-                    name: "Ordinal",
-                    package: "ordinal"
-                ),
-                .product(
-                    name: "Affine",
-                    package: "affine"
-                ),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Affine", package: "affine"),
                 .product(name: "Storage", package: "storage"),
             ]
         ),
@@ -142,12 +99,9 @@ let package = Package(
             dependencies: [
                 .target(name: "Queue DoubleEnded Primitive"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Store", package: "store"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory Small", package: "memory"),
             ]
@@ -168,19 +122,10 @@ let package = Package(
             dependencies: [
                 .target(name: "Deque"),
                 .target(name: "Queue DoubleEnded Small Primitive"),
-                .product(name: "Buffer Ring", package: "buffer-ring"),
-                .product(
-                    name: "Buffer Test Support",
-                    package: "buffer"
-                ),
-                .product(
-                    name: "Tagged",
-                    package: "tagged"
-                ),
-                .product(
-                    name: "Ordinal",
-                    package: "ordinal"
-                ),
+                .product(name: "Buffer Ring", package: "buffer"),
+                .product(name: "Buffer Test Support", package: "buffer"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Memory Small", package: "memory"),
                 .product(name: "Storage", package: "storage"),
             ]

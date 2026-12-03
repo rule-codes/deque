@@ -1,14 +1,12 @@
 import Buffer
 import Buffer_Ring
-import Buffer_Ring_Bounded_Primitive
-import Buffer_Ring_Primitive
 import Buffer_Test_Support
 import Deque
 import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Storage
 import Tagged
 import Testing
@@ -20,7 +18,7 @@ private typealias GrowableRing<E: ~Copyable> = Buffer<HeapStorage<E>>.Ring
 private typealias BoundedRing<E: ~Copyable> = Buffer<HeapStorage<E>>.Ring.Bounded
 
 private typealias MoveDeque<E: ~Copyable> = Deque<GrowableRing<E>>
-private typealias CoWDeque<E: ~Copyable> = Deque<Ownership.Shared<E, GrowableRing<E>>>
+private typealias CoWDeque<E: ~Copyable> = Deque<Buffer<GrowableRing<E>>.Shared>
 private typealias FixedDeque<E: ~Copyable> = Deque<BoundedRing<E>>
 
 enum `Queue.DoubleEnded Tests` {}
@@ -54,7 +52,7 @@ extension `Queue.DoubleEnded Tests` {
         func `the shared growable-ring column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
-                    Ownership.Shared(GrowableRing<Int>(minimumCapacity: Index<Int>.Count(4)))
+                    Buffer<GrowableRing<Int>>.Shared(GrowableRing<Int>(minimumCapacity: Index<Int>.Count(4)))
                 },
                 element: { $0 }
             )
@@ -64,7 +62,7 @@ extension `Queue.DoubleEnded Tests` {
         @Test
         func `the shared bounded-ring column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
-                makeEmpty: { Ownership.Shared(BoundedRing<Int>(minimumCapacity: Index<Int>.Count(4))) },
+                makeEmpty: { Buffer<BoundedRing<Int>>.Shared(BoundedRing<Int>(minimumCapacity: Index<Int>.Count(4))) },
                 element: { $0 }
             )
             #expect(violations.isEmpty, "\(violations)")
@@ -241,7 +239,7 @@ extension `Queue.DoubleEnded Tests` {
         func `the boxed lane tears down via the box drain`() {
             DequeProbe2.reset()
             do {
-                var d = Deque<Ownership.Shared<DequeItem2, GrowableRing<DequeItem2>>>(
+                var d = Deque<Buffer<GrowableRing<DequeItem2>>.Shared>(
                     minimumCapacity: 2
                 )
                 d.push(DequeItem2(7), to: .back)

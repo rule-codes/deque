@@ -1,11 +1,10 @@
 public import Buffer
-public import Buffer_Ring_Bounded_Primitive
-public import Buffer_Ring_Primitive
+public import Buffer_Ring
 public import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Storage
 public import Store
 
@@ -62,10 +61,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     @inlinable
     public init<E>(minimumCapacity: Index::Index<E>.Count = .zero)
     where
-        S == Ownership.Shared<E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
         self.init(
-            store: Ownership.Shared(
+            store: .init(
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring(
                     minimumCapacity: minimumCapacity
                 )
@@ -76,10 +75,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     @inlinable
     public init<E: ~Copyable>(minimumCapacity: Index::Index<E>.Count = .zero)
     where
-        S == Ownership.Shared<E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
         self.init(
-            store: Ownership.Shared(
+            store: .init(
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring(
                     minimumCapacity: minimumCapacity
                 )
@@ -90,12 +89,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     @inlinable
     public init<E>(capacity: Index::Index<E>.Count)
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
         self.init(
-            store: Ownership.Shared(
+            store: .init(
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded(
                     minimumCapacity: capacity
                 )
@@ -106,12 +103,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     @inlinable
     public init<E: ~Copyable>(capacity: Index::Index<E>.Count)
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
         self.init(
-            store: Ownership.Shared(
+            store: .init(
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded(
                     minimumCapacity: capacity
                 )
