@@ -12,18 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-
-        .library(name: "Queue DoubleEnded Primitive", targets: ["Queue DoubleEnded Primitive"]),
-
-        .library(name: "Queue DoubleEnded", targets: ["Queue DoubleEnded"]),
-
         .library(name: "Deque", targets: ["Deque"]),
-
-        .library(
-            name: "Queue DoubleEnded Small Primitive",
-            targets: ["Queue DoubleEnded Small Primitive"]
-        ),
-
+        .library(name: "Deque Small", targets: ["Deque Small"]),
     ],
     dependencies: [
         .package(
@@ -59,75 +49,47 @@ let package = Package(
         ),
     ],
     targets: [
-
-        .target(
-            name: "Queue DoubleEnded Primitive",
-            dependencies: [
-                .product(name: "Queue Primitive", package: "queue"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Ring", package: "buffer"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Buffer Shared", package: "buffer"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Affine", package: "affine"),
-                .product(name: "Storage", package: "storage"),
-            ]
-        ),
-
-        .target(
-            name: "Queue DoubleEnded",
-            dependencies: [
-                .target(name: "Queue DoubleEnded Primitive"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Ring", package: "buffer"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Buffer Shared", package: "buffer"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Affine", package: "affine"),
-                .product(name: "Storage", package: "storage"),
-            ]
-        ),
-
-        .target(
-            name: "Queue DoubleEnded Small Primitive",
-            dependencies: [
-                .target(name: "Queue DoubleEnded Primitive"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Ring", package: "buffer"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory Small", package: "memory"),
-            ]
-        ),
-
         .target(
             name: "Deque",
             dependencies: [
-                .target(name: "Queue DoubleEnded"),
-                .product(name: "Queue Primitive", package: "queue"),
-                .product(name: "Store", package: "store"),
+                .product(name: "Affine", package: "affine"),
                 .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Ring", package: "buffer"),
+                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Queue Primitive", package: "queue"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Store", package: "store"),
             ]
         ),
-
-        .testTarget(
-            name: "Queue DoubleEnded Tests",
+        .target(
+            name: "Deque Small",
             dependencies: [
                 .target(name: "Deque"),
-                .target(name: "Queue DoubleEnded Small Primitive"),
+                .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Ring", package: "buffer"),
-                .product(name: "Buffer Test Support", package: "buffer"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Memory Small", package: "memory"),
                 .product(name: "Storage", package: "storage"),
+                .product(name: "Store", package: "store"),
+            ]
+        ),
+        .testTarget(
+            name: "Deque Tests",
+            dependencies: [
+                .target(name: "Deque"),
+                .target(name: "Deque Small"),
+                .product(name: "Buffer Ring", package: "buffer"),
+                .product(name: "Buffer Test Support", package: "buffer"),
+                .product(name: "Memory Small", package: "memory"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Queue Primitive", package: "queue"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Tagged", package: "tagged"),
             ]
         ),
     ],
