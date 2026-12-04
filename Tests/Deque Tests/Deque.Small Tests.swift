@@ -44,7 +44,7 @@ extension `Deque.Small Tests` {
             #expect(d.pop(from: .back) == 2)
             #expect(d.count == Index<Int>.Count(1))
 
-            d.reserve(Index<Int>.Count(32))
+            d.reserve(minimum: Index<Int>.Count(32))
             #expect(d.capacity >= Index<Int>.Count(32))
 
             var copy = d.clone()

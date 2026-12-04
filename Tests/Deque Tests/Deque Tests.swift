@@ -141,7 +141,7 @@ extension `Deque Tests` {
         func `clear and reserve reshape; clone detaches the direct column`() {
             var d = MoveDeque<Int>(minimumCapacity: 2)
             d.push(1, to: .back)
-            d.reserve(Index<Int>.Count(8))
+            d.reserve(minimum: Index<Int>.Count(8))
             let grown = d.capacity >= Index<Int>.Count(8)
             #expect(grown)
             var c = d.clone()
