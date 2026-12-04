@@ -1,10 +1,10 @@
 public import Buffer
 public import Buffer_Ring
+public import Buffer_Shared
 public import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Buffer_Shared
 public import Queue_DoubleEnded_Primitive
 public import Storage
 
