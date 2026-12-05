@@ -1,3 +1,4 @@
+import Buffer
 import Deque
 import Deque_Small
 import Index

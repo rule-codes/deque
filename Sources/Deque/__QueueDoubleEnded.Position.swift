@@ -1,8 +1,7 @@
+public import Buffer
+
 extension __QueueDoubleEnded where S: ~Copyable {
 
-    /// An end of the deque.
-    public enum Position: Sendable, Equatable {
-        case front
-        case back
-    }
+    @available(*, deprecated, renamed: "Buffer.Position")
+    public typealias Position = __BufferPosition
 }

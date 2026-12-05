@@ -110,31 +110,19 @@ extension __QueueDoubleEnded where S: ~Copyable {
     @inlinable
     public mutating func push<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
         _ element: consuming E,
-        to position: Position
+        to position: Buffer.Position
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        switch position {
-        case .front:
-            store.push(element, to: .front)
-
-        case .back:
-            store.push(element, to: .back)
-        }
+        store.push(element, to: position)
     }
 
     @inlinable
-    public mutating func push<E: ~Copyable>(_ element: consuming E, to position: Position)
+    public mutating func push<E: ~Copyable>(_ element: consuming E, to position: Buffer.Position)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
         store.modify(consuming: element) { ring, element in
-            switch position {
-            case .front:
-                ring.push(element, to: .front)
-
-            case .back:
-                ring.push(element, to: .back)
-            }
+            ring.push(element, to: position)
         }
     }
 
@@ -145,16 +133,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     @inlinable
     public mutating func push<E: ~Copyable>(
         _ element: consuming E,
-        to position: Position
+        to position: Buffer.Position
     ) -> E?
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
-        switch position {
-        case .front:
-            store.push.front(element)
-
-        case .back:
-            store.push.back(element)
-        }
+        store.push(element, to: position)
     }
 
     /// Inserts `element` at `position`, or hands it back when the deque is full.
@@ -164,19 +146,13 @@ extension __QueueDoubleEnded where S: ~Copyable {
     @inlinable
     public mutating func push<E: ~Copyable>(
         _ element: consuming E,
-        to position: Position
+        to position: Buffer.Position
     ) -> E?
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
         store.modify(consuming: element) { ring, element -> E? in
-            switch position {
-            case .front:
-                return ring.push.front(element)
-
-            case .back:
-                return ring.push.back(element)
-            }
+            ring.push(element, to: position)
         }
     }
 }
@@ -185,7 +161,7 @@ extension __QueueDoubleEnded where S: ~Copyable {
 
     @inlinable
     public mutating func removeAll<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        capacity: Retention = .kept
+        capacity: Buffer.Retention = .kept
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
         store.removeAll()
@@ -213,7 +189,7 @@ extension __QueueDoubleEnded where S: ~Copyable {
     @inlinable
     public mutating func removeAll<E: ~Copyable>()
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
-        store.remove.all()
+        store.removeAll()
     }
 
     @available(*, deprecated, renamed: "removeAll()")
@@ -224,7 +200,7 @@ extension __QueueDoubleEnded where S: ~Copyable {
     }
 
     @inlinable
-    public mutating func removeAll<E>(capacity: Retention = .kept)
+    public mutating func removeAll<E>(capacity: Buffer.Retention = .kept)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
@@ -366,7 +342,7 @@ extension __QueueDoubleEnded where S: ~Copyable, S: Store.`Protocol` & Buffer.`P
 extension __QueueDoubleEnded where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 
     @inlinable
-    public mutating func pop(from position: Position) -> S.Element? {
+    public mutating func pop(from position: Buffer.Position) -> S.Element? {
         guard !isEmpty else { return nil }
         store.unshare()
         switch position {
@@ -380,12 +356,12 @@ extension __QueueDoubleEnded where S: ~Copyable, S: Store.`Protocol` & Buffer.`P
     }
 
     @inlinable
-    public mutating func take(from position: Position) -> S.Element? {
+    public mutating func take(from position: Buffer.Position) -> S.Element? {
         pop(from: position)
     }
 
     @inlinable
-    public func peek<R>(at position: Position, _ body: (borrowing S.Element) -> R) -> R? {
+    public func peek<R>(at position: Buffer.Position, _ body: (borrowing S.Element) -> R) -> R? {
         guard !isEmpty else { return nil }
         switch position {
         case .front:
@@ -424,7 +400,7 @@ where
 {
 
     @inlinable
-    public func peek(at position: Position) -> S.Element? {
+    public func peek(at position: Buffer.Position) -> S.Element? {
         peek(at: position) { copy $0 }
     }
 }
