@@ -1,13 +1,13 @@
 import Deque
+import Deque_Small
 import Index
 import Memory_Small
-import Queue_DoubleEnded_Small_Primitive
 import Queue
 import Testing
 
-enum `Queue.DoubleEnded.Small Tests` {}
+enum `Deque.Small Tests` {}
 
-extension `Queue.DoubleEnded.Small Tests` {
+extension `Deque.Small Tests` {
     @Suite
     struct `Deque Small Door Tests` {
         @Suite struct Unit {}
@@ -44,7 +44,7 @@ extension `Queue.DoubleEnded.Small Tests` {
             #expect(d.pop(from: .back) == 2)
             #expect(d.count == Index<Int>.Count(1))
 
-            d.reserve(Index<Int>.Count(32))
+            d.reserve(minimum: Index<Int>.Count(32))
             #expect(d.capacity >= Index<Int>.Count(32))
 
             var copy = d.clone()
@@ -52,7 +52,7 @@ extension `Queue.DoubleEnded.Small Tests` {
             #expect(d.count == Index<Int>.Count(1))
             #expect(copy.count == Index<Int>.Count(2))
 
-            d.clear()
+            d.removeAll()
             let cleared = d.isEmpty
             #expect(cleared)
         }
@@ -93,6 +93,7 @@ private enum DequeSmallProbe {
 
 extension DequeSmallProbe {
 
+    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }

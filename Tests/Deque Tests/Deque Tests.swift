@@ -1,11 +1,11 @@
 import Buffer
 import Buffer_Ring
+import Buffer_Sharing
 import Buffer_Test_Support
 import Deque
 import Index
 import Memory
 import Ordinal
-import Buffer_Sharing
 import Storage
 import Tagged
 import Testing
@@ -20,9 +20,9 @@ private typealias MoveDeque<E: ~Copyable> = Deque<GrowableRing<E>>
 private typealias CoWDeque<E: ~Copyable> = Deque<Buffer<GrowableRing<E>>.Shared>
 private typealias FixedDeque<E: ~Copyable> = Deque<BoundedRing<E>>
 
-enum `Queue.DoubleEnded Tests` {}
+enum `Deque Tests` {}
 
-extension `Queue.DoubleEnded Tests` {
+extension `Deque Tests` {
     @Suite
     struct `Deque Column Law Tests` {
         @Suite struct Unit {}
@@ -69,7 +69,7 @@ extension `Queue.DoubleEnded Tests` {
     }
 }
 
-extension `Queue.DoubleEnded Tests` {
+extension `Deque Tests` {
     @Suite(.serialized)
     struct `Deque Core Tests` {
         @Suite struct Unit {}
@@ -140,7 +140,7 @@ extension `Queue.DoubleEnded Tests` {
         func `clear and reserve reshape; clone detaches the direct column`() {
             var d = MoveDeque<Int>(minimumCapacity: 2)
             d.push(1, to: .back)
-            d.reserve(Index<Int>.Count(8))
+            d.reserve(minimum: Index<Int>.Count(8))
             let grown = d.capacity >= Index<Int>.Count(8)
             #expect(grown)
             var c = d.clone()
@@ -149,14 +149,14 @@ extension `Queue.DoubleEnded Tests` {
             let theirs = c.count
             #expect(mine == Index<Int>.Count(1))
             #expect(theirs == Index<Int>.Count(0))
-            d.clear(keepingCapacity: true)
+            d.removeAll(capacity: .kept)
             let isEmpty = d.isEmpty
             #expect(isEmpty)
         }
     }
 }
 
-extension `Queue.DoubleEnded Tests` {
+extension `Deque Tests` {
     @Suite(.serialized)
     struct `Deque CoW Tests` {
         @Suite struct Unit {}
@@ -206,7 +206,7 @@ extension `Queue.DoubleEnded Tests` {
     }
 }
 
-extension `Queue.DoubleEnded Tests` {
+extension `Deque Tests` {
     @Suite(.serialized)
     struct `Deque Teardown Tests` {
         @Suite struct Unit {}
@@ -263,6 +263,7 @@ private enum DequeProbe {
 
 extension DequeProbe {
 
+    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
@@ -280,13 +281,14 @@ private enum DequeProbe2 {
 
 extension DequeProbe2 {
 
+    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
     static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
 }
 
-extension `Queue.DoubleEnded Tests` {
+extension `Deque Tests` {
     @Suite
     struct `Deque Sendable Tests` {
         @Suite struct Unit {}
