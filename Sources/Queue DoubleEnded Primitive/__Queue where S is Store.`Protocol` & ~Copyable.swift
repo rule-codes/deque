@@ -1,8 +1,7 @@
 public import Buffer
 public import Buffer_Ring
 public import Memory
-public import Memory_Allocator
-public import Queue_Primitive
+public import Queue
 public import Storage
 public import Store
 

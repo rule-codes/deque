@@ -2,7 +2,7 @@ import Deque
 import Index
 import Memory_Small
 import Queue_DoubleEnded_Small_Primitive
-import Queue_Primitive
+import Queue
 import Testing
 
 enum `Queue.DoubleEnded.Small Tests` {}

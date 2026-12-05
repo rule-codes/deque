@@ -1,6 +1,6 @@
 public import Buffer
 public import Buffer_Ring
-public import Memory_Allocator
+public import Memory
 public import Memory_Small
 public import Queue_DoubleEnded_Primitive
 public import Storage

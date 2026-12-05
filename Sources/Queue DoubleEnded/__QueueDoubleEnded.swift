@@ -2,9 +2,7 @@ public import Buffer
 public import Buffer_Ring
 public import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
-public import Buffer_Shared
+public import Buffer_Sharing
 public import Queue_DoubleEnded_Primitive
 public import Storage
 
@@ -18,10 +16,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
         switch position {
         case .front:
-            store.pushFront(element)
+            store.push(element, to: .front)
 
         case .back:
-            store.pushBack(element)
+            store.push(element, to: .back)
         }
     }
 
@@ -30,13 +28,13 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        store.withUnique(consuming: element) { ring, element in
+        store.modify(consuming: element) { ring, element in
             switch position {
             case .front:
-                ring.pushFront(element)
+                ring.push(element, to: .front)
 
             case .back:
-                ring.pushBack(element)
+                ring.push(element, to: .back)
             }
         }
     }
@@ -72,7 +70,7 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
-        store.withUnique(consuming: element) { ring, element -> E? in
+        store.modify(consuming: element) { ring, element -> E? in
             switch position {
             case .front:
                 return ring.push.front(element)
@@ -136,7 +134,7 @@ extension __QueueDoubleEnded where S: ~Copyable {
         _ minimumCapacity: Index::Index<E>.Count
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        store.reserveCapacity(minimumCapacity)
+        store.reserve(minimum: minimumCapacity)
     }
 
     @inlinable
@@ -144,8 +142,8 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        store.withUnique { ring in
-            ring.reserveCapacity(minimumCapacity)
+        store.modify { ring in
+            ring.reserve(minimum: minimumCapacity)
         }
     }
 }
