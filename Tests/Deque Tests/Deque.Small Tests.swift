@@ -22,7 +22,7 @@ extension `Deque.Small Tests` {
             let empty = d.isEmpty
             #expect(empty)
 
-            (1...16).forEach { value in
+            for value in 1...16 {
                 d.push(value, to: .back)
             }
             #expect(d.count == Index<Int>.Count(16))
