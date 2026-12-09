@@ -1,6 +1,6 @@
 # deque
 
-Use this package when you need a queue that pushes, pops and peeks at both ends, including for move-only elements. Start from `Queue<E>.DoubleEnded`, a growable heap ring, or `Queue<E>.DoubleEnded.Small<n>` (the library `Deque Small`) to keep the first elements inline. To choose the storage yourself, use `Deque<S>` (`__QueueDoubleEnded<S>`) with `S` set to one of four columns: `Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring` (growable), `Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded` (fixed capacity), or either one wrapped in `Ownership.Shared<E, …>` (copy-on-write). If you only push at one end and pop at the other, use `Queue<E>` from swift-queue.
+Use this package when you need a queue that pushes, pops and peeks at both ends, including for move-only elements. Start from `Queue<E>.DoubleEnded`, a growable heap ring, or `Queue<E>.DoubleEnded.Small<n>` (the library `Deque Small`) to keep the first elements inline. To choose the storage yourself, use `Deque<S>` (`__QueueDoubleEnded<S>`) with `S` set to one of four columns: `Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring` (growable), `Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded` (fixed capacity), or either one wrapped in `Ownership.Shared<E, …>` (copy-on-write). If you only push at one end and pop at the other, use `Queue<E>` from queue.
 
 ## Laws
 
