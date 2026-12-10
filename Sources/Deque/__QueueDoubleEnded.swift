@@ -126,10 +126,6 @@ extension __QueueDoubleEnded where S: ~Copyable {
         }
     }
 
-    /// Inserts `element` at `position`, or hands it back when the deque is full.
-    ///
-    /// - Returns: `nil` when the element was inserted; the refused element
-    ///   itself when `count` equals `capacity`, so it is never destroyed.
     @inlinable
     public mutating func push<E: ~Copyable>(
         _ element: consuming E,
@@ -139,10 +135,6 @@ extension __QueueDoubleEnded where S: ~Copyable {
         store.push(element, to: position)
     }
 
-    /// Inserts `element` at `position`, or hands it back when the deque is full.
-    ///
-    /// - Returns: `nil` when the element was inserted; the refused element
-    ///   itself when `count` equals `capacity`, so it is never destroyed.
     @inlinable
     public mutating func push<E: ~Copyable>(
         _ element: consuming E,
