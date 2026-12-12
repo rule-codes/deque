@@ -1,0 +1,121 @@
+#if (os(macOS) || os(Linux)) && !DEBUG
+    import Benchmark
+    import Buffer
+    import Buffer_Ring
+    import Buffer_Sharing
+    import Deque
+    import Index
+    import Memory
+    import Storage
+    import Testing
+
+    extension Allocations {
+        typealias Ring = Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Ring
+        typealias Growing = Deque<Ring>
+        typealias Shared = Deque<Buffer<Ring>.Shared>
+        typealias Bounded = Deque<Ring.Bounded>
+        typealias SharedBounded = Deque<Buffer<Ring.Bounded>.Shared>
+
+        @Test
+        func `Deque counted by hand`() {
+            let sixteen = Index<Int>.Count(16)
+            var growing = Growing(minimumCapacity: sixteen)
+            var shared = Shared(minimumCapacity: sixteen)
+            var bounded = Bounded(capacity: sixteen)
+            var sharedBounded = SharedBounded(capacity: sixteen)
+            for value in 1...4 {
+                growing.push(value, to: .back)
+                shared.push(value, to: .back)
+                _ = bounded.push(value, to: .back)
+                _ = sharedBounded.push(value, to: .back)
+            }
+            var other = Shared(minimumCapacity: sixteen)
+            for value in 1...4 { other.push(value, to: .back) }
+
+            Self.record("__QueueDoubleEnded.init(minimumCapacity:)", expected: 3) {
+                Benchmark.consume(Growing(minimumCapacity: sixteen).count)
+                Benchmark.consume(Shared(minimumCapacity: sixteen).count)
+            }
+            Self.record("__QueueDoubleEnded.init(capacity:)", expected: 3) {
+                Benchmark.consume(Bounded(capacity: sixteen).count)
+                Benchmark.consume(SharedBounded(capacity: sixteen).count)
+            }
+            Self.record("__QueueDoubleEnded.push(_:to:)", expected: 0) {
+                growing.push(5, to: .front)
+                shared.push(5, to: .front)
+                Benchmark.consume(bounded.push(5, to: .front))
+                Benchmark.consume(sharedBounded.push(5, to: .front))
+                _ = growing.pop(from: .front)
+                _ = shared.pop(from: .front)
+                _ = bounded.pop(from: .front)
+                _ = sharedBounded.pop(from: .front)
+            }
+            Self.record("__QueueDoubleEnded.pop(from:)", expected: 0) {
+                growing.push(6, to: .back)
+                Benchmark.consume(growing.pop(from: .back))
+                shared.push(6, to: .back)
+                Benchmark.consume(shared.pop(from: .back))
+            }
+            Self.record("__QueueDoubleEnded.take(from:)", expected: 0) {
+                growing.push(7, to: .back)
+                Benchmark.consume(growing.take(from: .back))
+            }
+            Self.record("__QueueDoubleEnded.peek(at:_:)", expected: 0) {
+                Benchmark.consume(growing.peek(at: .front) { $0 + 1 })
+                Benchmark.consume(shared.peek(at: .back) { $0 + 1 })
+            }
+            Self.record("__QueueDoubleEnded.peek(at:)", expected: 0) {
+                Benchmark.consume(growing.peek(at: .front))
+                Benchmark.consume(bounded.peek(at: .back))
+            }
+            Self.record("__QueueDoubleEnded.forEach(_:)", expected: 0) {
+                var sum = 0
+                growing.forEach { sum += $0 }
+                shared.forEach { sum += $0 }
+                Benchmark.consume(sum)
+            }
+            Self.record("__QueueDoubleEnded.drain(_:)", expected: 0) {
+                var sum = 0
+                bounded.drain { sum += $0 }
+                for value in 1...4 { _ = bounded.push(value, to: .back) }
+                Benchmark.consume(sum)
+            }
+            Self.record("__QueueDoubleEnded.count", expected: 0) { Benchmark.consume(growing.count) }
+            Self.record("__QueueDoubleEnded.isEmpty", expected: 0) { Benchmark.consume(shared.isEmpty) }
+            Self.record("__QueueDoubleEnded.capacity", expected: 0) { Benchmark.consume(bounded.capacity) }
+            Self.record("__QueueDoubleEnded.freeCapacity", expected: 0) {
+                Benchmark.consume(sharedBounded.freeCapacity)
+            }
+            Self.record("__QueueDoubleEnded.reserve(minimum:)", expected: 0) {
+                growing.reserve(minimum: sixteen)
+                shared.reserve(minimum: sixteen)
+            }
+            Self.record("__QueueDoubleEnded.removeAll(capacity:)", expected: 0) {
+                growing.removeAll(capacity: .kept)
+                shared.removeAll(capacity: .kept)
+                growing.push(1, to: .back)
+                shared.push(1, to: .back)
+            }
+            Self.record("__QueueDoubleEnded.removeAll()", expected: 0) {
+                bounded.removeAll()
+                sharedBounded.removeAll()
+                _ = bounded.push(1, to: .back)
+                _ = sharedBounded.push(1, to: .back)
+            }
+            Self.record("__QueueDoubleEnded.clone()", expected: 5) {
+                Benchmark.consume(growing.clone().count)
+                Benchmark.consume(bounded.clone().count)
+                Benchmark.consume(other.clone().count)
+            }
+            Self.record("__QueueDoubleEnded.==(_:_:)", expected: 0) { Benchmark.consume(shared == other) }
+            Self.record("__QueueDoubleEnded.hash(into:)", expected: 0) {
+                var hasher = Hasher()
+                shared.hash(into: &hasher)
+                Benchmark.consume(hasher.finalize())
+            }
+            Self.record("__QueueDoubleEnded.take()", expected: 1) {
+                Benchmark.consume(Growing(minimumCapacity: .zero).take().count)
+            }
+        }
+    }
+#endif

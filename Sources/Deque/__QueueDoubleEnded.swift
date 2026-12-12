@@ -196,6 +196,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
+        if capacity == .kept, store.isUnique {
+            store.modify { ring in ring.removeAll() }
+            return
+        }
         let minimum: Index::Index<E>.Count = capacity == .kept ? store.capacity : .zero
         self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring(
@@ -227,6 +231,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
+        if store.isUnique {
+            store.modify { ring in ring.removeAll() }
+            return
+        }
         self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded(
                 minimumCapacity: store.capacity
