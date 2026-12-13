@@ -14,8 +14,16 @@ let package = Package(
     products: [
         .library(name: "Deque", targets: ["Deque"]),
         .library(name: "Deque Small", targets: ["Deque Small"]),
+        .library(name: "Deque Stealing", targets: ["Deque Stealing"]),
+    ],
+    traits: [
+        .trait(name: "Stealing", description: "Queue<E>.DoubleEnded.Stealing, the work-stealing deque")
     ],
     dependencies: [
+        .package(
+            url: "https://github.com/rule-codes/cpu",
+            branch: "main"
+        ),
         .package(
             url: "https://github.com/rule-codes/store",
             branch: "main"
@@ -76,11 +84,21 @@ let package = Package(
                 .product(name: "Store", package: "store"),
             ]
         ),
+        .target(
+            name: "Deque Stealing",
+            dependencies: [
+                .target(name: "Deque"),
+                .product(name: "CPU", package: "cpu"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Store", package: "store"),
+            ]
+        ),
         .testTarget(
             name: "Deque Tests",
             dependencies: [
                 .target(name: "Deque"),
                 .target(name: "Deque Small"),
+                .target(name: "Deque Stealing"),
                 .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Memory Small", package: "memory"),
