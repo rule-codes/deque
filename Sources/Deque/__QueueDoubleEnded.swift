@@ -162,33 +162,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
         }
     }
 
-    @available(*, deprecated, renamed: "removeAll()")
-    @inlinable
-    public mutating func clear<E: ~Copyable, Resource: Memory.Growable & ~Copyable>()
-    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        removeAll()
-    }
-
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    public mutating func clear<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        keepingCapacity: Bool
-    )
-    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
-    }
-
     @inlinable
     public mutating func removeAll<E: ~Copyable>()
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
         store.removeAll()
-    }
-
-    @available(*, deprecated, renamed: "removeAll()")
-    @inlinable
-    public mutating func clear<E: ~Copyable>()
-    where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
-        removeAll()
     }
 
     @inlinable
@@ -208,24 +185,6 @@ extension __QueueDoubleEnded where S: ~Copyable {
         )
     }
 
-    @available(*, deprecated, renamed: "removeAll()")
-    @inlinable
-    public mutating func clear<E>()
-    where
-        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
-    {
-        removeAll()
-    }
-
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    public mutating func clear<E>(keepingCapacity: Bool)
-    where
-        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
-    {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
-    }
-
     @inlinable
     public mutating func removeAll<E>()
     where
@@ -241,15 +200,6 @@ extension __QueueDoubleEnded where S: ~Copyable {
             )
         )
     }
-
-    @available(*, deprecated, renamed: "removeAll()")
-    @inlinable
-    public mutating func clear<E>()
-    where
-        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
-    {
-        removeAll()
-    }
 }
 
 extension __QueueDoubleEnded where S: ~Copyable {
@@ -262,15 +212,6 @@ extension __QueueDoubleEnded where S: ~Copyable {
         store.reserve(minimum: minimum)
     }
 
-    @available(*, deprecated, renamed: "reserve(minimum:)")
-    @inlinable
-    public mutating func reserve<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        _ minimumCapacity: Index::Index<E>.Count
-    )
-    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        reserve(minimum: minimumCapacity)
-    }
-
     @inlinable
     public mutating func reserve<E: ~Copyable>(minimum: Index::Index<E>.Count)
     where
@@ -279,15 +220,6 @@ extension __QueueDoubleEnded where S: ~Copyable {
         store.modify { ring in
             ring.reserve(minimum: minimum)
         }
-    }
-
-    @available(*, deprecated, renamed: "reserve(minimum:)")
-    @inlinable
-    public mutating func reserve<E: ~Copyable>(_ minimumCapacity: Index::Index<E>.Count)
-    where
-        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
-    {
-        reserve(minimum: minimumCapacity)
     }
 }
 
