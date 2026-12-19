@@ -63,7 +63,7 @@
 
         @Suite
         struct Integration {
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `with one owner and several thieves each element leaves once`() async {
                 let total = 100_000
                 let deque = Stealing(capacity: Index<Int>.Count(64))
@@ -84,7 +84,6 @@
 
                                 case .empty:
                                     if finished.flag.load(ordering: .acquiring) { return stolen }
-                                    await Task.yield()
                                 }
                             }
                         }

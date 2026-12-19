@@ -88,9 +88,9 @@ let package = Package(
             name: "Deque Stealing",
             dependencies: [
                 .target(name: "Deque"),
-                .product(name: "CPU", package: "cpu"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Store", package: "store"),
+                .product(name: "CPU", package: "cpu", condition: .when(traits: ["Stealing"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Stealing"])),
+                .product(name: "Store", package: "store", condition: .when(traits: ["Stealing"])),
             ]
         ),
         .testTarget(
@@ -99,8 +99,12 @@ let package = Package(
                 .target(name: "Deque"),
                 .target(name: "Deque Small"),
                 .target(name: "Deque Stealing"),
+                .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Ring", package: "buffer"),
+                .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Buffer Test Support", package: "buffer"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory", package: "memory"),
                 .product(name: "Memory Small", package: "memory"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Queue", package: "queue"),
