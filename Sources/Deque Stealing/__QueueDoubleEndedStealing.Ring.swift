@@ -39,8 +39,6 @@
         }
     }
 
-    // swift-linter:disable:next unchecked sendable without reason
-    // REASON: the owner and its thieves share the ring by design; the atomic top and bottom order every hand-off
-    // of a slot (Chase and Lev), the elements are BitwiseCopyable, and the pointer and mask do not change after init.
+    // SAFETY: the owner and its thieves share the ring by design; the atomic top and bottom order every hand-off of a slot (Chase and Lev), the elements are BitwiseCopyable, and the pointer and mask do not change after init.
     extension __QueueDoubleEndedStealing.Ring: @unchecked Sendable where Element: Sendable {}
 #endif
