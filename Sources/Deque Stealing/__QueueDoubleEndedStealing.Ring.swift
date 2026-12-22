@@ -22,10 +22,7 @@
 
             @inlinable
             internal init(capacity: Int) {
-                precondition(
-                    capacity > 0 && (capacity & (capacity - 1)) == 0,
-                    "capacity must be a power of two"
-                )
+                precondition(capacity > 0 && (capacity & (capacity - 1)) == 0)
                 self.mask = capacity - 1
                 unsafe self.elements = UnsafeMutablePointer<Element>.allocate(capacity: capacity)
                 self.top = CPU.Cache.Padded(Atomic<Int>(0))

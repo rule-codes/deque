@@ -39,11 +39,7 @@
 
         @inlinable
         internal static func count(_ value: Int) -> Index<Element>.Count {
-            do {
-                return try .init(value)
-            } catch {
-                preconditionFailure("A count of the ring is non-negative by construction")
-            }
+            .init(UInt(value))
         }
 
         @inlinable

@@ -42,6 +42,13 @@
                 #expect(taken == [5, 4, 3, 2])
             }
 
+            @Test(.timeLimit(.minutes(1)))
+            func `a capacity that is not a power of two traps`() async {
+                await #expect(processExitsWith: .failure) {
+                    _ = Stealing(capacity: Index<Int>.Count(3))
+                }
+            }
+
             @Test
             func `the ring wraps around many times`() {
                 let deque = Stealing(capacity: Index<Int>.Count(2))

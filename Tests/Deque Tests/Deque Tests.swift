@@ -19,6 +19,7 @@ private typealias BoundedRing<E: ~Copyable> = Buffer<HeapStorage<E>>.Ring.Bounde
 private typealias MoveDeque<E: ~Copyable> = Deque<GrowableRing<E>>
 private typealias CoWDeque<E: ~Copyable> = Deque<Buffer<GrowableRing<E>>.Shared>
 private typealias FixedDeque<E: ~Copyable> = Deque<BoundedRing<E>>
+private typealias FixedCoWDeque<E: ~Copyable> = Deque<Buffer<BoundedRing<E>>.Shared>
 
 enum `Deque Tests` {}
 
@@ -153,6 +154,36 @@ extension `Deque Tests` {
             let isEmpty = d.isEmpty
             #expect(isEmpty)
         }
+
+        @Test
+        func `clone and removeAll of the bounded column leave the other copy alone`() {
+            var d = FixedDeque<Int>(capacity: 4)
+            _ = d.push(1, to: .back)
+            _ = d.push(2, to: .back)
+            let c = d.clone()
+            let capacity = d.capacity
+            d.removeAll()
+            let isEmpty = d.isEmpty
+            let free = d.freeCapacity
+            #expect(isEmpty)
+            #expect(free == capacity)
+            var kept: [Int] = []
+            c.forEach { kept.append($0) }
+            #expect(kept == [1, 2])
+            let cloneFree = c.freeCapacity
+            #expect(cloneFree == c.capacity.subtract.saturating(Index<Int>.Count(2)))
+        }
+
+        @Test
+        func `take gives back the column with its elements in order`() {
+            var d = MoveDeque<Int>(minimumCapacity: 4)
+            d.push(2, to: .back)
+            d.push(1, to: .front)
+            var rebuilt = MoveDeque<Int>(store: d.take())
+            var seen: [Int] = []
+            rebuilt.drain { seen.append($0) }
+            #expect(seen == [1, 2])
+        }
     }
 }
 
@@ -203,6 +234,67 @@ extension `Deque Tests` {
             let xCount = x.count
             #expect(xCount == Index<Int>.Count(1))
         }
+
+        @Test
+        func `equal deques of different capacity hash alike`() {
+            var x = CoWDeque<Int>(minimumCapacity: 2)
+            x.push(2, to: .back)
+            x.push(1, to: .front)
+            var y = CoWDeque<Int>(minimumCapacity: 8)
+            y.push(1, to: .back)
+            y.push(2, to: .back)
+            #expect(x == y)
+            #expect(x.hashValue == y.hashValue)
+        }
+
+        @Test
+        func `reserve detaches and keeps the elements of both siblings`() {
+            var a = CoWDeque<Int>(minimumCapacity: 2)
+            a.push(1, to: .back)
+            let b = a
+            a.reserve(minimum: Index<Int>.Count(64))
+            #expect(a.capacity >= Index<Int>.Count(64))
+            #expect(b.capacity < Index<Int>.Count(64))
+            #expect(a == b)
+        }
+
+        @Test
+        func `removeAll empties a unique box in place and leaves a sibling untouched`() {
+            var a = CoWDeque<Int>(minimumCapacity: 32)
+            a.push(1, to: .back)
+            let reserved = a.capacity
+            a.removeAll()
+            #expect(a.isEmpty)
+            #expect(a.capacity == reserved)
+
+            a.push(2, to: .back)
+            let b = a
+            a.removeAll(capacity: .released)
+            #expect(a.isEmpty)
+            #expect(a.capacity < reserved)
+            #expect(b.peek(at: .front) == 2)
+        }
+
+        @Test
+        func `the shared bounded column refuses a push when full and detaches from its sibling`() {
+            var a = FixedCoWDeque<Int>(capacity: 2)
+            let accepted = a.push(1, to: .back)
+            #expect(accepted == nil)
+            let b = a
+            while a.freeCapacity > .zero { _ = a.push(0, to: .front) }
+            let refused = a.push(9, to: .back)
+            #expect(refused == 9)
+            #expect(a.peek(at: .back) == 1)
+            #expect(b.count == Index<Int>.Count(1))
+
+            let c = a
+            a.removeAll()
+            #expect(a.isEmpty)
+            #expect(!c.isEmpty)
+            _ = a.push(3, to: .back)
+            a.removeAll()
+            #expect(a.isEmpty)
+        }
     }
 }
 
@@ -245,6 +337,20 @@ extension `Deque Tests` {
                 d.push(DequeItem2(8), to: .front)
                 let n = d.count
                 #expect(n == Index<DequeItem2>.Count(2))
+            }
+            let all = DequeProbe2.destroyedSorted
+            #expect(all == [7, 8])
+        }
+
+        @Test
+        func `the boxed bounded lane tears down via the box drain`() {
+            DequeProbe2.reset()
+            do {
+                var d = FixedCoWDeque<DequeItem2>(capacity: 2)
+                let first = d.push(DequeItem2(7), to: .back) == nil
+                let second = d.push(DequeItem2(8), to: .front) == nil
+                #expect(first)
+                #expect(second)
             }
             let all = DequeProbe2.destroyedSorted
             #expect(all == [7, 8])
