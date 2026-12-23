@@ -56,6 +56,42 @@
                 shared.push(6, to: .back)
                 Benchmark.consume(shared.pop(from: .back))
             }
+            Self.record("__QueueDoubleEnded.insert(_:at:)", expected: 0) {
+                growing.insert(5, at: 1)
+                shared.insert(5, at: 1)
+                Benchmark.consume(bounded.insert(5, at: 1))
+                Benchmark.consume(sharedBounded.insert(5, at: 1))
+                _ = growing.remove(at: 1)
+                _ = shared.remove(at: 1)
+                _ = bounded.remove(at: 1)
+                _ = sharedBounded.remove(at: 1)
+            }
+            Self.record("__QueueDoubleEnded.remove(at:)", expected: 0) {
+                growing.insert(6, at: 1)
+                shared.insert(6, at: 1)
+                Benchmark.consume(bounded.insert(6, at: 1))
+                Benchmark.consume(sharedBounded.insert(6, at: 1))
+                Benchmark.consume(growing.remove(at: 1))
+                Benchmark.consume(shared.remove(at: 1))
+                Benchmark.consume(bounded.remove(at: 1))
+                Benchmark.consume(sharedBounded.remove(at: 1))
+            }
+            Self.record("__QueueDoubleEnded.remove(range:)", expected: 0) {
+                growing.insert(7, at: 1)
+                shared.insert(7, at: 1)
+                Benchmark.consume(bounded.insert(7, at: 1))
+                Benchmark.consume(sharedBounded.insert(7, at: 1))
+                growing.remove(range: 1..<2)
+                shared.remove(range: 1..<2)
+                bounded.remove(range: 1..<2)
+                sharedBounded.remove(range: 1..<2)
+            }
+            Self.record("__QueueDoubleEnded.subscript(_:)", expected: 0) {
+                growing[1] += 1
+                shared[1] += 1
+                Benchmark.consume(bounded[1])
+                Benchmark.consume(sharedBounded[1])
+            }
             Self.record("__QueueDoubleEnded.take(from:)", expected: 0) {
                 growing.push(7, to: .back)
                 Benchmark.consume(growing.take(from: .back))

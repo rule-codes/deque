@@ -152,6 +152,128 @@ extension __QueueDoubleEnded where S: ~Copyable {
 extension __QueueDoubleEnded where S: ~Copyable {
 
     @inlinable
+    public mutating func insert<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+        _ element: consuming E,
+        at index: Index::Index<E>
+    )
+    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
+        store.insert(element, at: index)
+    }
+
+    @inlinable
+    public mutating func insert<E: ~Copyable>(
+        _ element: consuming E,
+        at index: Index::Index<E>
+    )
+    where
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
+    {
+        store.modify(consuming: element) { ring, element in
+            ring.insert(element, at: index)
+        }
+    }
+
+    @inlinable
+    public mutating func insert<E: ~Copyable>(
+        _ element: consuming E,
+        at index: Index::Index<E>
+    ) -> E?
+    where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
+        store.insert(element, at: index)
+    }
+
+    @inlinable
+    public mutating func insert<E: ~Copyable>(
+        _ element: consuming E,
+        at index: Index::Index<E>
+    ) -> E?
+    where
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
+    {
+        store.modify(consuming: element) { ring, element -> E? in
+            ring.insert(element, at: index)
+        }
+    }
+}
+
+extension __QueueDoubleEnded where S: ~Copyable {
+
+    @inlinable
+    public mutating func remove<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+        at index: Index::Index<E>
+    ) -> E
+    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
+        store.remove(at: index)
+    }
+
+    @inlinable
+    public mutating func remove<E: ~Copyable>(
+        at index: Index::Index<E>
+    ) -> E
+    where
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
+    {
+        store.modify { ring in ring.remove(at: index) }
+    }
+
+    @inlinable
+    public mutating func remove<E: ~Copyable>(
+        at index: Index::Index<E>
+    ) -> E
+    where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
+        store.remove(at: index)
+    }
+
+    @inlinable
+    public mutating func remove<E: ~Copyable>(
+        at index: Index::Index<E>
+    ) -> E
+    where
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
+    {
+        store.modify { ring in ring.remove(at: index) }
+    }
+
+    @inlinable
+    public mutating func remove<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+        range: Swift.Range<Index::Index<E>>
+    )
+    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
+        store.remove(range: range)
+    }
+
+    @inlinable
+    public mutating func remove<E: ~Copyable>(
+        range: Swift.Range<Index::Index<E>>
+    )
+    where
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
+    {
+        store.modify { ring in ring.remove(range: range) }
+    }
+
+    @inlinable
+    public mutating func remove<E: ~Copyable>(
+        range: Swift.Range<Index::Index<E>>
+    )
+    where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
+        store.remove(range: range)
+    }
+
+    @inlinable
+    public mutating func remove<E: ~Copyable>(
+        range: Swift.Range<Index::Index<E>>
+    )
+    where
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
+    {
+        store.modify { ring in ring.remove(range: range) }
+    }
+}
+
+extension __QueueDoubleEnded where S: ~Copyable {
+
+    @inlinable
     public mutating func removeAll<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
         capacity: Buffer.Retention = .kept
     )
@@ -272,6 +394,12 @@ extension __QueueDoubleEnded where S: ~Copyable, S: Store.`Protocol` & Buffer.`P
 }
 
 extension __QueueDoubleEnded where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
+
+    @inlinable
+    public subscript(index: Index::Index<S.Element>) -> S.Element {
+        _read { yield store[index] }
+        _modify { yield &store[index] }
+    }
 
     @inlinable
     public mutating func pop(from position: Buffer.Position) -> S.Element? {
