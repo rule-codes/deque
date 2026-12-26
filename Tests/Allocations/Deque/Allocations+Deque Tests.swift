@@ -32,59 +32,135 @@
             var other = Shared(minimumCapacity: sixteen)
             for value in 1...4 { other.push(value, to: .back) }
 
-            Self.record("__QueueDoubleEnded.init(minimumCapacity:)", expected: 3) {
-                Benchmark.consume(Growing(minimumCapacity: sixteen).count)
-                Benchmark.consume(Shared(minimumCapacity: sixteen).count)
-            }
-            Self.record("__QueueDoubleEnded.init(capacity:)", expected: 3) {
+            Self.record(
+                "__QueueDoubleEnded.init(capacity: Index::Index<E>.Count) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 1
+            ) {
                 Benchmark.consume(Bounded(capacity: sixteen).count)
+            }
+            Self.record(
+                "__QueueDoubleEnded.init(capacity: Index::Index<E>.Count) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
+                expected: 2
+            ) {
                 Benchmark.consume(SharedBounded(capacity: sixteen).count)
             }
-            Self.record("__QueueDoubleEnded.push(_:to:)", expected: 0) {
+            Self.record(
+                "__QueueDoubleEnded.push(_: E, to: Buffer.Position) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 0
+            ) {
                 growing.push(5, to: .front)
-                shared.push(5, to: .front)
-                Benchmark.consume(bounded.push(5, to: .front))
-                Benchmark.consume(sharedBounded.push(5, to: .front))
                 _ = growing.pop(from: .front)
+            }
+            Self.record(
+                "__QueueDoubleEnded.push(_: E, to: Buffer.Position) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 0
+            ) {
+                shared.push(5, to: .front)
                 _ = shared.pop(from: .front)
+            }
+            Self.record(
+                "__QueueDoubleEnded.push(_: E, to: Buffer.Position) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 0
+            ) {
+                Benchmark.consume(bounded.push(5, to: .front))
                 _ = bounded.pop(from: .front)
+            }
+            Self.record(
+                "__QueueDoubleEnded.push(_: E, to: Buffer.Position) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
+                expected: 0
+            ) {
+                Benchmark.consume(sharedBounded.push(5, to: .front))
                 _ = sharedBounded.pop(from: .front)
+            }
+            Self.record(
+                "__QueueDoubleEnded.insert(_: E, at: Index::Index<E>) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 0
+            ) {
+                growing.insert(5, at: 1)
+                _ = growing.remove(at: 1)
+            }
+            Self.record(
+                "__QueueDoubleEnded.insert(_: E, at: Index::Index<E>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 0
+            ) {
+                shared.insert(5, at: 1)
+                _ = shared.remove(at: 1)
+            }
+            Self.record(
+                "__QueueDoubleEnded.insert(_: E, at: Index::Index<E>) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 0
+            ) {
+                Benchmark.consume(bounded.insert(5, at: 1))
+                _ = bounded.remove(at: 1)
+            }
+            Self.record(
+                "__QueueDoubleEnded.insert(_: E, at: Index::Index<E>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
+                expected: 0
+            ) {
+                Benchmark.consume(sharedBounded.insert(5, at: 1))
+                _ = sharedBounded.remove(at: 1)
+            }
+            Self.record(
+                "__QueueDoubleEnded.remove(at: Index::Index<E>) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 0
+            ) {
+                growing.insert(6, at: 1)
+                Benchmark.consume(growing.remove(at: 1))
+            }
+            Self.record(
+                "__QueueDoubleEnded.remove(at: Index::Index<E>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 0
+            ) {
+                shared.insert(6, at: 1)
+                Benchmark.consume(shared.remove(at: 1))
+            }
+            Self.record(
+                "__QueueDoubleEnded.remove(at: Index::Index<E>) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 0
+            ) {
+                _ = bounded.insert(6, at: 1)
+                Benchmark.consume(bounded.remove(at: 1))
+            }
+            Self.record(
+                "__QueueDoubleEnded.remove(at: Index::Index<E>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
+                expected: 0
+            ) {
+                _ = sharedBounded.insert(6, at: 1)
+                Benchmark.consume(sharedBounded.remove(at: 1))
+            }
+            Self.record(
+                "__QueueDoubleEnded.remove(range: Swift.Range<Index::Index<E>>) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 0
+            ) {
+                growing.insert(7, at: 1)
+                growing.remove(range: 1..<2)
+            }
+            Self.record(
+                "__QueueDoubleEnded.remove(range: Swift.Range<Index::Index<E>>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 0
+            ) {
+                shared.insert(7, at: 1)
+                shared.remove(range: 1..<2)
+            }
+            Self.record(
+                "__QueueDoubleEnded.remove(range: Swift.Range<Index::Index<E>>) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 0
+            ) {
+                _ = bounded.insert(7, at: 1)
+                bounded.remove(range: 1..<2)
+            }
+            Self.record(
+                "__QueueDoubleEnded.remove(range: Swift.Range<Index::Index<E>>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
+                expected: 0
+            ) {
+                _ = sharedBounded.insert(7, at: 1)
+                sharedBounded.remove(range: 1..<2)
             }
             Self.record("__QueueDoubleEnded.pop(from:)", expected: 0) {
                 growing.push(6, to: .back)
                 Benchmark.consume(growing.pop(from: .back))
                 shared.push(6, to: .back)
                 Benchmark.consume(shared.pop(from: .back))
-            }
-            Self.record("__QueueDoubleEnded.insert(_:at:)", expected: 0) {
-                growing.insert(5, at: 1)
-                shared.insert(5, at: 1)
-                Benchmark.consume(bounded.insert(5, at: 1))
-                Benchmark.consume(sharedBounded.insert(5, at: 1))
-                _ = growing.remove(at: 1)
-                _ = shared.remove(at: 1)
-                _ = bounded.remove(at: 1)
-                _ = sharedBounded.remove(at: 1)
-            }
-            Self.record("__QueueDoubleEnded.remove(at:)", expected: 0) {
-                growing.insert(6, at: 1)
-                shared.insert(6, at: 1)
-                Benchmark.consume(bounded.insert(6, at: 1))
-                Benchmark.consume(sharedBounded.insert(6, at: 1))
-                Benchmark.consume(growing.remove(at: 1))
-                Benchmark.consume(shared.remove(at: 1))
-                Benchmark.consume(bounded.remove(at: 1))
-                Benchmark.consume(sharedBounded.remove(at: 1))
-            }
-            Self.record("__QueueDoubleEnded.remove(range:)", expected: 0) {
-                growing.insert(7, at: 1)
-                shared.insert(7, at: 1)
-                Benchmark.consume(bounded.insert(7, at: 1))
-                Benchmark.consume(sharedBounded.insert(7, at: 1))
-                growing.remove(range: 1..<2)
-                shared.remove(range: 1..<2)
-                bounded.remove(range: 1..<2)
-                sharedBounded.remove(range: 1..<2)
             }
             Self.record("__QueueDoubleEnded.subscript(_:)", expected: 0) {
                 growing[1] += 1
@@ -122,25 +198,62 @@
             Self.record("__QueueDoubleEnded.freeCapacity", expected: 0) {
                 Benchmark.consume(sharedBounded.freeCapacity)
             }
-            Self.record("__QueueDoubleEnded.reserve(minimum:)", expected: 0) {
+            Self.record(
+                "__QueueDoubleEnded.reserve(minimum: Index::Index<E>.Count) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 0
+            ) {
                 growing.reserve(minimum: sixteen)
+            }
+            Self.record(
+                "__QueueDoubleEnded.reserve(minimum: Index::Index<E>.Count) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 0
+            ) {
                 shared.reserve(minimum: sixteen)
             }
-            Self.record("__QueueDoubleEnded.removeAll(capacity:)", expected: 0) {
+            Self.record(
+                "__QueueDoubleEnded.removeAll(capacity: Buffer.Retention) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 0
+            ) {
                 growing.removeAll(capacity: .kept)
-                shared.removeAll(capacity: .kept)
                 growing.push(1, to: .back)
+            }
+            Self.record(
+                "__QueueDoubleEnded.removeAll(capacity: Buffer.Retention) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 0
+            ) {
+                shared.removeAll(capacity: .kept)
                 shared.push(1, to: .back)
             }
-            Self.record("__QueueDoubleEnded.removeAll()", expected: 0) {
+            Self.record(
+                "__QueueDoubleEnded.removeAll() where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 0
+            ) {
                 bounded.removeAll()
-                sharedBounded.removeAll()
                 _ = bounded.push(1, to: .back)
+            }
+            Self.record(
+                "__QueueDoubleEnded.removeAll() where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
+                expected: 0
+            ) {
+                sharedBounded.removeAll()
                 _ = sharedBounded.push(1, to: .back)
             }
-            Self.record("__QueueDoubleEnded.clone()", expected: 5) {
+            Self.record(
+                "__QueueDoubleEnded.clone() where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 1
+            ) {
                 Benchmark.consume(growing.clone().count)
+            }
+            Self.record(
+                "__QueueDoubleEnded.clone() where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 1
+            ) {
                 Benchmark.consume(bounded.clone().count)
+            }
+            Self.record(
+                "__QueueDoubleEnded.clone() where S: Copyable, S: Store.`Protocol`",
+                expected: 2
+            ) {
                 Benchmark.consume(other.clone().count)
             }
             Self.record("__QueueDoubleEnded.==(_:_:)", expected: 0) { Benchmark.consume(shared == other) }
