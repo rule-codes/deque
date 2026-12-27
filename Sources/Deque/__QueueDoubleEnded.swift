@@ -157,7 +157,8 @@ extension __QueueDoubleEnded where S: ~Copyable {
         at index: Index::Index<E>
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        store.insert(element, at: index)
+        let refused = store.insert(element, at: index)
+        precondition(refused == nil, "Deque: the index is past the elements")
     }
 
     @inlinable
@@ -168,9 +169,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        store.modify(consuming: element) { ring, element in
+        let refused = store.modify(consuming: element) { ring, element -> E? in
             ring.insert(element, at: index)
         }
+        precondition(refused == nil, "Deque: the index is past the elements")
     }
 
     @inlinable
@@ -203,7 +205,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
         at index: Index::Index<E>
     ) -> E
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        store.remove(at: index)
+        guard let element = store.remove(at: index) else {
+            preconditionFailure("Deque: the index is past the elements")
+        }
+        return element
     }
 
     @inlinable
@@ -213,7 +218,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        store.modify { ring in ring.remove(at: index) }
+        guard let element = store.modify({ ring -> E? in ring.remove(at: index) }) else {
+            preconditionFailure("Deque: the index is past the elements")
+        }
+        return element
     }
 
     @inlinable
@@ -221,7 +229,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
         at index: Index::Index<E>
     ) -> E
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
-        store.remove(at: index)
+        guard let element = store.remove(at: index) else {
+            preconditionFailure("Deque: the index is past the elements")
+        }
+        return element
     }
 
     @inlinable
@@ -231,7 +242,10 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
-        store.modify { ring in ring.remove(at: index) }
+        guard let element = store.modify({ ring -> E? in ring.remove(at: index) }) else {
+            preconditionFailure("Deque: the index is past the elements")
+        }
+        return element
     }
 
     @inlinable
@@ -239,7 +253,8 @@ extension __QueueDoubleEnded where S: ~Copyable {
         range: Swift.Range<Index::Index<E>>
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        store.remove(range: range)
+        let isDone = store.remove(range: range)
+        precondition(isDone, "Deque: the range is past the elements")
     }
 
     @inlinable
@@ -249,7 +264,8 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        store.modify { ring in ring.remove(range: range) }
+        let isDone = store.modify { ring in ring.remove(range: range) }
+        precondition(isDone, "Deque: the range is past the elements")
     }
 
     @inlinable
@@ -257,7 +273,8 @@ extension __QueueDoubleEnded where S: ~Copyable {
         range: Swift.Range<Index::Index<E>>
     )
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
-        store.remove(range: range)
+        let isDone = store.remove(range: range)
+        precondition(isDone, "Deque: the range is past the elements")
     }
 
     @inlinable
@@ -267,7 +284,8 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
-        store.modify { ring in ring.remove(range: range) }
+        let isDone = store.modify { ring in ring.remove(range: range) }
+        precondition(isDone, "Deque: the range is past the elements")
     }
 }
 

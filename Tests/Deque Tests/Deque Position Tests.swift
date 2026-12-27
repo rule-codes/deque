@@ -173,3 +173,40 @@ struct `Deque Position Tests` {
         #expect(census.isExact)
     }
 }
+
+@Suite
+struct `Deque Position Refusal Tests` {
+
+    @Test(.timeLimit(.minutes(1)))
+    func `insert past the count traps`() async {
+        await #expect(processExitsWith: .failure) {
+            var deque = Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Ring>()
+            deque.insert(1, at: Index<Int>(_unchecked: Ordinal(1)))
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `remove at the count traps`() async {
+        await #expect(processExitsWith: .failure) {
+            var deque = Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Ring>()
+            deque.push(1, to: .back)
+            _ = deque.remove(at: Index<Int>(_unchecked: Ordinal(1)))
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `remove of a range past the count traps`() async {
+        await #expect(processExitsWith: .failure) {
+            var deque = Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Ring>()
+            deque.push(1, to: .back)
+            deque.remove(range: Index<Int>(_unchecked: Ordinal(0))..<Index<Int>(_unchecked: Ordinal(2)))
+        }
+    }
+
+    @Test
+    func `a fixed deque hands back what it cannot insert`() {
+        var deque = Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Ring.Bounded>(capacity: 2)
+        #expect(deque.insert(1, at: Index<Int>(_unchecked: Ordinal(1))) == 1)
+        #expect(deque.count == 0)
+    }
+}
