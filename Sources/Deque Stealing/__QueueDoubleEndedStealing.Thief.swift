@@ -26,14 +26,12 @@
             let t = ring.top.value.load(ordering: .sequentiallyConsistent)
             let b = ring.bottom.value.load(ordering: .sequentiallyConsistent)
 
-            if t >= b { return .empty }
+            guard b &- t > 0 else { return .empty }
 
-            // SAFETY: `t & mask` is below the capacity; the compare-exchange on top decides whether the element
-            // read is this thief's. A slot the owner writes again meanwhile makes the compare-exchange fail.
-            let element = unsafe ring.elements.advanced(by: t & ring.mask).pointee
+            let element = ring.slots.read(at: t)
             let (won, _) = ring.top.value.compareExchange(
                 expected: t,
-                desired: t + 1,
+                desired: t &+ 1,
                 successOrdering: .sequentiallyConsistent,
                 failureOrdering: .relaxed
             )

@@ -4,7 +4,6 @@
     public import Synchronization
 
     @_documentation(visibility: public)
-    @safe
     @frozen
     public struct __QueueDoubleEndedStealing<Element: BitwiseCopyable>: ~Copyable {
 
@@ -13,7 +12,7 @@
 
         @inlinable
         public init(capacity: Index<Element>.Count) {
-            self.ring = Ring(capacity: Int(bitPattern: capacity))
+            self.ring = Ring(capacity: capacity)
         }
     }
 
@@ -27,57 +26,51 @@
 
         @inlinable
         public var capacity: Index<Element>.Count {
-            Self.count(ring.mask + 1)
+            ring.capacity
         }
 
         @inlinable
         public var count: Index<Element>.Count {
             let b = ring.bottom.value.load(ordering: .relaxed)
             let t = ring.top.value.load(ordering: .relaxed)
-            return Self.count(Swift.max(0, b - t))
-        }
-
-        @inlinable
-        internal static func count(_ value: Int) -> Index<Element>.Count {
-            .init(UInt(value))
+            return .init(UInt(bitPattern: Swift.max(0, b &- t)))
         }
 
         @inlinable
         public var isEmpty: Bool {
-            ring.bottom.value.load(ordering: .relaxed) <= ring.top.value.load(ordering: .relaxed)
+            ring.bottom.value.load(ordering: .relaxed) &- ring.top.value.load(ordering: .relaxed) <= 0
         }
 
         @inlinable
         public func push(_ element: Element) -> Element? {
             let b = ring.bottom.value.load(ordering: .relaxed)
             let t = ring.top.value.load(ordering: .acquiring)
-            if b - t > ring.mask { return element }
+            guard b &- t < Int(bitPattern: ring.capacity) else { return element }
 
-            // SAFETY: `b & mask` is below the capacity, and only the owner writes the slot at the bottom.
-            unsafe ring.elements.advanced(by: b & ring.mask).pointee = element
-            ring.bottom.value.store(b + 1, ordering: .releasing)
+            ring.slots.write(element, at: b)
+            ring.bottom.value.store(b &+ 1, ordering: .releasing)
             return nil
         }
 
         @inlinable
         public func take() -> Element? {
             let oldB = ring.bottom.value.load(ordering: .relaxed)
-            let b = oldB - 1
+            let b = oldB &- 1
             ring.bottom.value.store(b, ordering: .sequentiallyConsistent)
             let t = ring.top.value.load(ordering: .sequentiallyConsistent)
 
-            if t > b {
+            let left = b &- t
+            if left < 0 {
                 ring.bottom.value.store(oldB, ordering: .relaxed)
                 return nil
             }
 
-            // SAFETY: `b & mask` is below the capacity; the owner's earlier push published the slot.
-            let element = unsafe ring.elements.advanced(by: b & ring.mask).pointee
-            if t < b { return element }
+            let element = ring.slots.read(at: b)
+            if left > 0 { return element }
 
             let (won, _) = ring.top.value.compareExchange(
                 expected: t,
-                desired: t + 1,
+                desired: t &+ 1,
                 successOrdering: .sequentiallyConsistent,
                 failureOrdering: .relaxed
             )

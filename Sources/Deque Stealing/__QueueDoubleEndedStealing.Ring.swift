@@ -1,18 +1,18 @@
 #if Stealing
     public import CPU
+    public import Index
     public import Synchronization
 
     extension __QueueDoubleEndedStealing {
 
-        @safe
         @usableFromInline
         internal final class Ring {
 
             @usableFromInline
-            internal let elements: UnsafeMutablePointer<Element>
+            internal let slots: Slots
 
             @usableFromInline
-            internal let mask: Int
+            internal let capacity: Index<Element>.Count
 
             @usableFromInline
             internal let top: CPU.Cache.Padded<Atomic<Int>>
@@ -21,21 +21,14 @@
             internal let bottom: CPU.Cache.Padded<Atomic<Int>>
 
             @inlinable
-            internal init(capacity: Int) {
-                precondition(capacity > 0 && (capacity & (capacity - 1)) == 0)
-                self.mask = capacity - 1
-                unsafe self.elements = UnsafeMutablePointer<Element>.allocate(capacity: capacity)
+            internal init(capacity: Index<Element>.Count) {
+                self.slots = Slots(capacity: capacity)
+                self.capacity = capacity
                 self.top = CPU.Cache.Padded(Atomic<Int>(0))
                 self.bottom = CPU.Cache.Padded(Atomic<Int>(0))
-            }
-
-            @inlinable
-            deinit {
-                unsafe elements.deallocate()
             }
         }
     }
 
-    // SAFETY: the owner and its thieves share the ring by design; the atomic top and bottom order every hand-off of a slot (Chase and Lev), the elements are BitwiseCopyable, and the pointer and mask do not change after init.
-    extension __QueueDoubleEndedStealing.Ring: @unchecked Sendable where Element: Sendable {}
+    extension __QueueDoubleEndedStealing.Ring: Sendable where Element: Sendable {}
 #endif

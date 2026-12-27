@@ -155,24 +155,22 @@ extension __QueueDoubleEnded where S: ~Copyable {
     public mutating func insert<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
         _ element: consuming E,
         at index: Index::Index<E>
-    )
+    ) -> E?
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        let refused = store.insert(element, at: index)
-        precondition(refused == nil, "Deque: the index is past the elements")
+        store.insert(element, at: index)
     }
 
     @inlinable
     public mutating func insert<E: ~Copyable>(
         _ element: consuming E,
         at index: Index::Index<E>
-    )
+    ) -> E?
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        let refused = store.modify(consuming: element) { ring, element -> E? in
+        store.modify(consuming: element) { ring, element -> E? in
             ring.insert(element, at: index)
         }
-        precondition(refused == nil, "Deque: the index is past the elements")
     }
 
     @inlinable
@@ -203,89 +201,73 @@ extension __QueueDoubleEnded where S: ~Copyable {
     @inlinable
     public mutating func remove<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
         at index: Index::Index<E>
-    ) -> E
+    ) -> E?
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        guard let element = store.remove(at: index) else {
-            preconditionFailure("Deque: the index is past the elements")
-        }
-        return element
+        store.remove(at: index)
     }
 
     @inlinable
     public mutating func remove<E: ~Copyable>(
         at index: Index::Index<E>
-    ) -> E
+    ) -> E?
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        guard let element = store.modify({ ring -> E? in ring.remove(at: index) }) else {
-            preconditionFailure("Deque: the index is past the elements")
-        }
-        return element
+        store.modify { ring -> E? in ring.remove(at: index) }
     }
 
     @inlinable
     public mutating func remove<E: ~Copyable>(
         at index: Index::Index<E>
-    ) -> E
+    ) -> E?
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
-        guard let element = store.remove(at: index) else {
-            preconditionFailure("Deque: the index is past the elements")
-        }
-        return element
+        store.remove(at: index)
     }
 
     @inlinable
     public mutating func remove<E: ~Copyable>(
         at index: Index::Index<E>
-    ) -> E
+    ) -> E?
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
-        guard let element = store.modify({ ring -> E? in ring.remove(at: index) }) else {
-            preconditionFailure("Deque: the index is past the elements")
-        }
-        return element
+        store.modify { ring -> E? in ring.remove(at: index) }
     }
 
     @inlinable
     public mutating func remove<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
         range: Swift.Range<Index::Index<E>>
-    )
+    ) -> Bool
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        let isDone = store.remove(range: range)
-        precondition(isDone, "Deque: the range is past the elements")
+        store.remove(range: range)
     }
 
     @inlinable
     public mutating func remove<E: ~Copyable>(
         range: Swift.Range<Index::Index<E>>
-    )
+    ) -> Bool
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        let isDone = store.modify { ring in ring.remove(range: range) }
-        precondition(isDone, "Deque: the range is past the elements")
+        store.modify { ring in ring.remove(range: range) }
     }
 
     @inlinable
     public mutating func remove<E: ~Copyable>(
         range: Swift.Range<Index::Index<E>>
-    )
+    ) -> Bool
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
-        let isDone = store.remove(range: range)
-        precondition(isDone, "Deque: the range is past the elements")
+        store.remove(range: range)
     }
 
     @inlinable
     public mutating func remove<E: ~Copyable>(
         range: Swift.Range<Index::Index<E>>
-    )
+    ) -> Bool
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
-        let isDone = store.modify { ring in ring.remove(range: range) }
-        precondition(isDone, "Deque: the range is past the elements")
+        store.modify { ring in ring.remove(range: range) }
     }
 }
 
@@ -422,7 +404,6 @@ extension __QueueDoubleEnded where S: ~Copyable, S: Store.`Protocol` & Buffer.`P
     @inlinable
     public mutating func pop(from position: Buffer.Position) -> S.Element? {
         guard !isEmpty else { return nil }
-        store.unshare()
         switch position {
         case .front:
             return store.move(at: .zero)
@@ -453,7 +434,6 @@ extension __QueueDoubleEnded where S: ~Copyable, S: Store.`Protocol` & Buffer.`P
 
     @inlinable
     public mutating func drain(_ body: (consuming S.Element) -> Void) {
-        store.unshare()
         while !isEmpty {
             body(store.move(at: .zero))
         }

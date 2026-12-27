@@ -90,6 +90,8 @@ let package = Package(
                 .target(name: "Deque"),
                 .product(name: "CPU", package: "cpu", condition: .when(traits: ["Stealing"])),
                 .product(name: "Index", package: "index", condition: .when(traits: ["Stealing"])),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Stealing"])),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Stealing"])),
                 .product(name: "Store", package: "store", condition: .when(traits: ["Stealing"])),
             ]
         ),
@@ -109,6 +111,7 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Queue", package: "queue"),
                 .product(name: "Storage", package: "storage"),
+                .product(name: "Store", package: "store"),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),

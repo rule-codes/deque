@@ -21,6 +21,8 @@ private typealias CoWDeque<E: ~Copyable> = Deque<Buffer<GrowableRing<E>>.Shared>
 private typealias FixedDeque<E: ~Copyable> = Deque<BoundedRing<E>>
 private typealias FixedCoWDeque<E: ~Copyable> = Deque<Buffer<BoundedRing<E>>.Shared>
 
+private typealias Tracked = Model.Element.Tracked
+
 enum `Deque Tests` {}
 
 extension `Deque Tests` {
@@ -156,6 +158,33 @@ extension `Deque Tests` {
         }
 
         @Test
+        func `an empty deque has nothing to peek at`() {
+            let d = MoveDeque<Int>(minimumCapacity: 4)
+            let front = d.peek(at: .front)
+            let back = d.peek(at: .back)
+            #expect(front == nil)
+            #expect(back == nil)
+        }
+
+        @Test
+        func `removeAll keeps the capacity or releases it, as asked`() {
+            var d = MoveDeque<Int>(minimumCapacity: 32)
+            let reserved = d.capacity
+            d.push(1, to: .back)
+            d.removeAll(capacity: .kept)
+            let keptCount = d.count
+            let kept = d.capacity
+            #expect(keptCount == .zero)
+            #expect(kept == reserved)
+            d.push(1, to: .back)
+            d.removeAll(capacity: .released)
+            let releasedCount = d.count
+            let released = d.capacity
+            #expect(releasedCount == .zero)
+            #expect(released < reserved)
+        }
+
+        @Test
         func `clone and removeAll of the bounded column leave the other copy alone`() {
             var d = FixedDeque<Int>(capacity: 4)
             _ = d.push(1, to: .back)
@@ -276,6 +305,51 @@ extension `Deque Tests` {
         }
 
         @Test
+        func `removeAll keeps the capacity while a sibling holds the elements`() {
+            var a = CoWDeque<Int>(minimumCapacity: 32)
+            let reserved = a.capacity
+            a.push(1, to: .back)
+            let b = a
+            a.removeAll(capacity: .kept)
+            #expect(a.isEmpty)
+            #expect(a.capacity == reserved)
+            #expect(b.peek(at: .front) == 1)
+        }
+
+        @Test
+        func `a deque without siblings releases its capacity when asked`() {
+            var a = CoWDeque<Int>(minimumCapacity: 32)
+            let reserved = a.capacity
+            a.push(1, to: .back)
+            a.removeAll(capacity: .released)
+            #expect(a.isEmpty)
+            #expect(a.capacity < reserved)
+        }
+
+        @Test
+        func `a clone shares its storage with no one`() {
+            var a = CoWDeque<Int>(minimumCapacity: 2)
+            a.push(1, to: .back)
+            var column = a.clone().take()
+            let isAlone = column.isUnique
+            #expect(isAlone)
+            #expect(a.count == Index<Int>.Count(1))
+        }
+
+        @Test
+        func `drain leaves a sibling its elements`() {
+            var a = CoWDeque<Int>(minimumCapacity: 2)
+            a.push(1, to: .back)
+            a.push(2, to: .back)
+            let b = a
+            var seen: [Int] = []
+            a.drain { seen.append($0) }
+            #expect(seen == [1, 2])
+            #expect(a.isEmpty)
+            #expect(b.count == Index<Int>.Count(2))
+        }
+
+        @Test
         func `the shared bounded column refuses a push when full and detaches from its sibling`() {
             var a = FixedCoWDeque<Int>(capacity: 2)
             let accepted = a.push(1, to: .back)
@@ -299,7 +373,7 @@ extension `Deque Tests` {
 }
 
 extension `Deque Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Deque Teardown Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -307,91 +381,49 @@ extension `Deque Tests` {
 
         @Test
         func `move-only elements at both ends tear down exactly once`() {
-            DequeProbe.reset()
+            let census = Model.Census()
             do {
-                var d = MoveDeque<DequeItem>(minimumCapacity: 4)
-                d.push(DequeItem(2), to: .back)
-                d.push(DequeItem(1), to: .front)
-                d.push(DequeItem(3), to: .back)
+                var d = MoveDeque<Tracked>(minimumCapacity: 4)
+                d.push(Tracked(id: 2, census: census), to: .back)
+                d.push(Tracked(id: 1, census: census), to: .front)
+                d.push(Tracked(id: 3, census: census), to: .back)
                 if let front = d.pop(from: .front) {
                     let id = front.id
                     #expect(id == 1)
                 } else {
                     Issue.record("expected the front element")
                 }
-                let mid = DequeProbe.destroyedSorted
-                #expect(mid == [1])
+                #expect(census.died == [1])
             }
-            let all = DequeProbe.destroyedSorted
-            #expect(all == [1, 2, 3])
+            #expect(census.died.sorted() == [0, 1, 2])
         }
 
         @Test
         func `the boxed lane tears down via the box drain`() {
-            DequeProbe2.reset()
+            let census = Model.Census()
             do {
-                var d = Deque<Buffer<GrowableRing<DequeItem2>>.Shared>(
-                    minimumCapacity: 2
-                )
-                d.push(DequeItem2(7), to: .back)
-                d.push(DequeItem2(8), to: .front)
+                var d = CoWDeque<Tracked>(minimumCapacity: 2)
+                d.push(Tracked(id: 7, census: census), to: .back)
+                d.push(Tracked(id: 8, census: census), to: .front)
                 let n = d.count
-                #expect(n == Index<DequeItem2>.Count(2))
+                #expect(n == Index<Tracked>.Count(2))
             }
-            let all = DequeProbe2.destroyedSorted
-            #expect(all == [7, 8])
+            #expect(census.died.sorted() == [0, 1])
         }
 
         @Test
         func `the boxed bounded lane tears down via the box drain`() {
-            DequeProbe2.reset()
+            let census = Model.Census()
             do {
-                var d = FixedCoWDeque<DequeItem2>(capacity: 2)
-                let first = d.push(DequeItem2(7), to: .back) == nil
-                let second = d.push(DequeItem2(8), to: .front) == nil
+                var d = FixedCoWDeque<Tracked>(capacity: 2)
+                let first = d.push(Tracked(id: 7, census: census), to: .back) == nil
+                let second = d.push(Tracked(id: 8, census: census), to: .front) == nil
                 #expect(first)
                 #expect(second)
             }
-            let all = DequeProbe2.destroyedSorted
-            #expect(all == [7, 8])
+            #expect(census.died.sorted() == [0, 1])
         }
     }
-}
-
-private struct DequeItem: ~Copyable {
-    let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { DequeProbe.recordDestroy(id) }
-}
-
-private enum DequeProbe {
-}
-
-extension DequeProbe {
-
-    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
-}
-
-private struct DequeItem2: ~Copyable {
-    let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { DequeProbe2.recordDestroy(id) }
-}
-
-private enum DequeProbe2 {
-}
-
-extension DequeProbe2 {
-
-    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
 }
 
 extension `Deque Tests` {

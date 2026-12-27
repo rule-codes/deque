@@ -1,4 +1,5 @@
 import Buffer
+import Buffer_Test_Support
 import Deque
 import Deque_Small
 import Index
@@ -63,13 +64,13 @@ extension `Deque.Small Tests` {
             `the door is reachable from a MOVE-ONLY element and tears down exactly once (M1 restatement)`()
         {
 
-            DequeSmallProbe.reset()
+            let census = Model.Census()
             do {
-                var d = Queue<DequeSmallItem>.DoubleEnded.Small<64>(minimumCapacity: 2)
-                d.push(DequeSmallItem(1), to: .back)
-                d.push(DequeSmallItem(2), to: .back)
-                d.push(DequeSmallItem(0), to: .front)
-                #expect(d.count == Index<DequeSmallItem>.Count(3))
+                var d = Queue<Model.Element.Tracked>.DoubleEnded.Small<64>(minimumCapacity: 2)
+                d.push(Model.Element.Tracked(id: 1, census: census), to: .back)
+                d.push(Model.Element.Tracked(id: 2, census: census), to: .back)
+                d.push(Model.Element.Tracked(id: 0, census: census), to: .front)
+                #expect(d.count == Index<Model.Element.Tracked>.Count(3))
 
                 if let front = d.pop(from: .front) {
                     #expect(front.id == 0)
@@ -78,25 +79,7 @@ extension `Deque.Small Tests` {
                 }
             }
 
-            #expect(DequeSmallProbe.destroyedSorted == [0, 1, 2])
+            #expect(census.died.sorted() == [0, 1, 2])
         }
     }
-}
-
-private struct DequeSmallItem: ~Copyable {
-    let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { DequeSmallProbe.recordDestroy(id) }
-}
-
-private enum DequeSmallProbe {
-}
-
-extension DequeSmallProbe {
-
-    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
 }

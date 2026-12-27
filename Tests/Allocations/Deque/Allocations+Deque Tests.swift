@@ -76,14 +76,14 @@
                 "__QueueDoubleEnded.insert(_: E, at: Index::Index<E>) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
                 expected: 0
             ) {
-                growing.insert(5, at: 1)
+                _ = growing.insert(5, at: 1)
                 _ = growing.remove(at: 1)
             }
             Self.record(
                 "__QueueDoubleEnded.insert(_: E, at: Index::Index<E>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
                 expected: 0
             ) {
-                shared.insert(5, at: 1)
+                _ = shared.insert(5, at: 1)
                 _ = shared.remove(at: 1)
             }
             Self.record(
@@ -104,14 +104,14 @@
                 "__QueueDoubleEnded.remove(at: Index::Index<E>) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
                 expected: 0
             ) {
-                growing.insert(6, at: 1)
+                _ = growing.insert(6, at: 1)
                 Benchmark.consume(growing.remove(at: 1))
             }
             Self.record(
                 "__QueueDoubleEnded.remove(at: Index::Index<E>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
                 expected: 0
             ) {
-                shared.insert(6, at: 1)
+                _ = shared.insert(6, at: 1)
                 Benchmark.consume(shared.remove(at: 1))
             }
             Self.record(
@@ -132,29 +132,29 @@
                 "__QueueDoubleEnded.remove(range: Swift.Range<Index::Index<E>>) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
                 expected: 0
             ) {
-                growing.insert(7, at: 1)
-                growing.remove(range: 1..<2)
+                _ = growing.insert(7, at: 1)
+                _ = growing.remove(range: 1..<2)
             }
             Self.record(
                 "__QueueDoubleEnded.remove(range: Swift.Range<Index::Index<E>>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
                 expected: 0
             ) {
-                shared.insert(7, at: 1)
-                shared.remove(range: 1..<2)
+                _ = shared.insert(7, at: 1)
+                _ = shared.remove(range: 1..<2)
             }
             Self.record(
                 "__QueueDoubleEnded.remove(range: Swift.Range<Index::Index<E>>) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
                 expected: 0
             ) {
                 _ = bounded.insert(7, at: 1)
-                bounded.remove(range: 1..<2)
+                _ = bounded.remove(range: 1..<2)
             }
             Self.record(
                 "__QueueDoubleEnded.remove(range: Swift.Range<Index::Index<E>>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
                 expected: 0
             ) {
                 _ = sharedBounded.insert(7, at: 1)
-                sharedBounded.remove(range: 1..<2)
+                _ = sharedBounded.remove(range: 1..<2)
             }
             Self.record("__QueueDoubleEnded.pop(from:)", expected: 0) {
                 growing.push(6, to: .back)

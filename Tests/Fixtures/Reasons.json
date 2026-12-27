@@ -1,0 +1,79 @@
+[
+  {
+    "place": "Sources/Deque Stealing/__QueueDoubleEndedStealing.Slots.swift zeros call",
+    "digest": "a910309d02f44ee7-3097ce4aaad96fcd",
+    "claim": "safe",
+    "reason": "`edit` needs a count between 0 and the capacity: `filled` is `.zero`, set on the line above and used nowhere else before. The loop appends only while the output is not full.",
+    "writer": 9910
+  },
+  {
+    "place": "Sources/Deque Stealing/__QueueDoubleEndedStealing.Slots.swift write unseen",
+    "digest": "4b6d4cfd1b873dee-5370fddc5afb85b3",
+    "claim": "safe",
+    "reason": "The capacity must not be negative: `width` is `Self.width`, the stride of `Element` plus 7, divided by 8, and a stride is at least 1, so it is at least 1. The closure throws nothing.",
+    "writer": 9910
+  },
+  {
+    "place": "Sources/Deque Stealing/__QueueDoubleEndedStealing.Slots.swift write unseen",
+    "digest": "5360130f7b67f2e1-5370fddc5afb85b3",
+    "claim": "safe",
+    "reason": "Every buffer and every value is accepted: this fills the `width` words that the call around it just made, and `UInt64` is trivial, so nothing is there to destroy first.",
+    "writer": 9910
+  },
+  {
+    "place": "Sources/Deque Stealing/__QueueDoubleEndedStealing.Slots.swift write unseen",
+    "digest": "83be6a6ebc1c61fb-5370fddc5afb85b3",
+    "claim": "safe",
+    "reason": "`storeBytes` needs room for the size of `Element`: `copy` has `Self.width` words of 8 bytes, which is the stride of `Element` rounded up to 8, and a size is never above its stride. `Element` is BitwiseCopyable, as the call asks.",
+    "writer": 9910
+  },
+  {
+    "place": "Sources/Deque Stealing/__QueueDoubleEndedStealing.Slots.swift write index",
+    "digest": "14364e6958f1417e-5370fddc5afb85b3",
+    "claim": "safe",
+    "reason": "`position & mask` is at most `mask`, the number of slots less one, and `offset` is below `width`. `init(capacity:)` makes slots times `width` times 8 bytes, so `(position & mask) * width + offset` is below the number of words.",
+    "writer": 9910
+  },
+  {
+    "place": "Sources/Deque Stealing/__QueueDoubleEndedStealing.Slots.swift read unseen",
+    "digest": "d11208b78f2cbd12-acf9ee1ae1e5aa8d",
+    "claim": "safe",
+    "reason": "The capacity must not be negative: `width` is `Self.width`, the stride of `Element` plus 7, divided by 8, and a stride is at least 1, so it is at least 1. The closure throws nothing.",
+    "writer": 9910
+  },
+  {
+    "place": "Sources/Deque Stealing/__QueueDoubleEndedStealing.Slots.swift read index",
+    "digest": "b7fd49edd662beb6-acf9ee1ae1e5aa8d",
+    "claim": "safe",
+    "reason": "`offset` comes from `copy.indices`, so it is an index of `copy`.",
+    "writer": 9910
+  },
+  {
+    "place": "Sources/Deque Stealing/__QueueDoubleEndedStealing.Slots.swift read index",
+    "digest": "1d32da33dec3e7bc-acf9ee1ae1e5aa8d",
+    "claim": "safe",
+    "reason": "`position & mask` is at most `mask`, the number of slots less one, and `offset` is below `width`. `init(capacity:)` makes slots times `width` times 8 bytes, so `(position & mask) * width + offset` is below the number of words.",
+    "writer": 9910
+  },
+  {
+    "place": "Sources/Deque Stealing/__QueueDoubleEndedStealing.Slots.swift read unseen",
+    "digest": "ce159f662c61c64c-acf9ee1ae1e5aa8d",
+    "claim": "safe",
+    "reason": "`loadUnaligned` needs the size of `Element` in bytes from offset 0: `copy` has `Self.width` words of 8 bytes, the stride of `Element` rounded up to 8, and the loop above filled each of them. `Element` is BitwiseCopyable, as the call asks.",
+    "writer": 9910
+  },
+  {
+    "place": "Sources/Deque Stealing/__QueueDoubleEndedStealing.Slots.swift __QueueDoubleEndedStealing.Slots.zeros condition",
+    "digest": "cc244a52618a8f2f",
+    "claim": "unnoticeable",
+    "reason": "The loop only gives fresh words a first value. `push(_:)` writes every word of a slot before it moves the bottom past it, and `take()` and `steal()` read only slots below the bottom, so no result ever holds a word this loop wrote.",
+    "writer": 9910
+  },
+  {
+    "place": "Sources/Deque/__QueueDoubleEnded.swift __QueueDoubleEnded.removeAll condition",
+    "digest": "10b2324cc4ddeb06",
+    "claim": "unnoticeable",
+    "reason": "Both ways leave an empty deque of the same capacity and every sibling as it was. The condition only saves an allocation when the deque is alone; the allocation count of removeAll() under Tests/Allocations, which this command does not run, expects none.",
+    "writer": 9910
+  }
+]

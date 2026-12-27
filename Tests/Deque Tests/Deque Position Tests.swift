@@ -35,8 +35,8 @@ private func follow<S: Store.`Protocol` & Buffer.`Protocol` & ~Copyable>(
     limit: Int? = nil,
     _ deque: consuming Deque<S>,
     insert: (inout Deque<S>, Int, Index<Int>) -> Int?,
-    remove: (inout Deque<S>, Index<Int>) -> Int,
-    removeRange: (inout Deque<S>, Swift.Range<Index<Int>>) -> Void,
+    remove: (inout Deque<S>, Index<Int>) -> Int?,
+    removeRange: (inout Deque<S>, Swift.Range<Index<Int>>) -> Bool,
     afterEach: (borrowing Deque<S>, [Int]) -> Void = { _, _ in }
 ) where S.Element == Int {
     var random = Model.Random(seed: seed)
@@ -56,6 +56,15 @@ private func follow<S: Store.`Protocol` & Buffer.`Protocol` & ~Copyable>(
                 model.insert(step, at: position)
             }
         } else if draw < 80 {
+            if draw == 79 {
+                let past = count + below(3)
+                let kept = insert(&deque, step, index(past + 1))
+                #expect(kept == step)
+                let nothing = remove(&deque, index(past))
+                #expect(nothing == nil)
+                let isDone = removeRange(&deque, index(0)..<index(past + 1))
+                #expect(!isDone)
+            }
             let position = below(count)
             let removed = remove(&deque, index(position))
             #expect(removed == model.remove(at: position))
@@ -68,7 +77,8 @@ private func follow<S: Store.`Protocol` & Buffer.`Protocol` & ~Copyable>(
         } else {
             let lower = below(count + 1)
             let upper = lower + below(min(8, count - lower) + 1)
-            removeRange(&deque, index(lower)..<index(upper))
+            let isDone = removeRange(&deque, index(lower)..<index(upper))
+            #expect(isDone)
             model.removeSubrange(lower..<upper)
         }
         let seen = elements(deque)
@@ -85,10 +95,7 @@ struct `Deque Position Tests` {
         follow(
             seed: seed,
             Growing<Int>(),
-            insert: {
-                $0.insert($1, at: $2)
-                return nil
-            },
+            insert: { $0.insert($1, at: $2) },
             remove: { $0.remove(at: $1) },
             removeRange: { $0.remove(range: $1) }
         )
@@ -115,10 +122,7 @@ struct `Deque Position Tests` {
         follow(
             seed: seed,
             Shared<Int>(),
-            insert: {
-                $0.insert($1, at: $2)
-                return nil
-            },
+            insert: { $0.insert($1, at: $2) },
             remove: { $0.remove(at: $1) },
             removeRange: { $0.remove(range: $1) },
             afterEach: { deque, model in
@@ -156,51 +160,62 @@ struct `Deque Position Tests` {
             var growing = Growing<Tracked>()
             var shared = Shared<Tracked>()
             for id in 0..<6 {
-                growing.insert(Tracked(id: Ordinal(UInt(id)), census: census), at: index(id / 2))
-                shared.insert(Tracked(id: Ordinal(UInt(id)), census: census), at: index(id / 2))
+                let isIn = growing.insert(Tracked(id: Ordinal(UInt(id)), census: census), at: index(id / 2)) == nil
+                let isShared = shared.insert(Tracked(id: Ordinal(UInt(id)), census: census), at: index(id / 2)) == nil
+                #expect(isIn)
+                #expect(isShared)
             }
             let first = growing[index(2)].id
             let second = shared[index(2)].id
             #expect(first == 5)
             #expect(second == 5)
             #expect(census.died.isEmpty)
-            let removed = growing.remove(at: index(2)).id
-            #expect(removed == 5)
+            if let removed = growing.remove(at: index(2)) {
+                let id = removed.id
+                #expect(id == 5)
+            } else {
+                Issue.record("expected the element at index 2")
+            }
             #expect(census.died.count == 1)
-            shared.remove(range: index(1)..<index(4))
+            let isDone = shared.remove(range: index(1)..<index(4))
+            #expect(isDone)
             #expect(census.died.count == 4)
         }
         #expect(census.isExact)
     }
-}
 
-@Suite
-struct `Deque Position Refusal Tests` {
-
-    @Test(.timeLimit(.minutes(1)))
-    func `insert past the count traps`() async {
-        await #expect(processExitsWith: .failure) {
-            var deque = Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Ring>()
-            deque.insert(1, at: Index<Int>(_unchecked: Ordinal(1)))
-        }
+    @Test
+    func `an insert past the count hands the element back and changes nothing`() {
+        var deque = Growing<Int>()
+        let refused = deque.insert(1, at: index(1))
+        #expect(refused == 1)
+        #expect(elements(deque) == [])
+        let accepted = deque.insert(1, at: index(0))
+        #expect(accepted == nil)
+        #expect(elements(deque) == [1])
     }
 
-    @Test(.timeLimit(.minutes(1)))
-    func `remove at the count traps`() async {
-        await #expect(processExitsWith: .failure) {
-            var deque = Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Ring>()
-            deque.push(1, to: .back)
-            _ = deque.remove(at: Index<Int>(_unchecked: Ordinal(1)))
-        }
+    @Test
+    func `a removal at the count gives nothing and changes nothing`() {
+        var deque = Growing<Int>()
+        deque.push(1, to: .back)
+        let nothing = deque.remove(at: index(1))
+        #expect(nothing == nil)
+        #expect(elements(deque) == [1])
+        let first = deque.remove(at: index(0))
+        #expect(first == 1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
-    func `remove of a range past the count traps`() async {
-        await #expect(processExitsWith: .failure) {
-            var deque = Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Ring>()
-            deque.push(1, to: .back)
-            deque.remove(range: Index<Int>(_unchecked: Ordinal(0))..<Index<Int>(_unchecked: Ordinal(2)))
-        }
+    @Test
+    func `a removal of a range past the count says so and changes nothing`() {
+        var deque = Growing<Int>()
+        deque.push(1, to: .back)
+        let isPast = !deque.remove(range: index(0)..<index(2))
+        #expect(isPast)
+        #expect(elements(deque) == [1])
+        let isDone = deque.remove(range: index(0)..<index(1))
+        #expect(isDone)
+        #expect(elements(deque) == [])
     }
 
     @Test
