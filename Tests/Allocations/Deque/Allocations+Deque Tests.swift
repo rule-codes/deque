@@ -19,30 +19,30 @@
         @Test
         func `Deque counted by hand`() {
             let sixteen = Index<Int>.Count(16)
-            var growing = Growing(minimumCapacity: sixteen)
-            var shared = Shared(minimumCapacity: sixteen)
-            var bounded = Bounded(capacity: sixteen)
-            var sharedBounded = SharedBounded(capacity: sixteen)
+            var growing = Growing(minimumCapacity: .init(clamping: sixteen))
+            var shared = Shared(minimumCapacity: .init(clamping: sixteen))
+            var bounded = Bounded(capacity: .init(clamping: sixteen))
+            var sharedBounded = SharedBounded(capacity: .init(clamping: sixteen))
             for value in 1...4 {
                 growing.push(value, to: .back)
                 shared.push(value, to: .back)
                 _ = bounded.push(value, to: .back)
                 _ = sharedBounded.push(value, to: .back)
             }
-            var other = Shared(minimumCapacity: sixteen)
+            var other = Shared(minimumCapacity: .init(clamping: sixteen))
             for value in 1...4 { other.push(value, to: .back) }
 
             Self.record(
-                "__QueueDoubleEnded.init(capacity: Index::Index<E>.Count) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                "__QueueDoubleEnded.init(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
                 expected: 1
             ) {
-                Benchmark.consume(Bounded(capacity: sixteen).count)
+                Benchmark.consume(Bounded(capacity: .init(clamping: sixteen)).count)
             }
             Self.record(
-                "__QueueDoubleEnded.init(capacity: Index::Index<E>.Count) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
+                "__QueueDoubleEnded.init(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
                 expected: 2
             ) {
-                Benchmark.consume(SharedBounded(capacity: sixteen).count)
+                Benchmark.consume(SharedBounded(capacity: .init(clamping: sixteen)).count)
             }
             Self.record(
                 "__QueueDoubleEnded.push(_: E, to: Buffer.Position) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
@@ -199,16 +199,16 @@
                 Benchmark.consume(sharedBounded.freeCapacity)
             }
             Self.record(
-                "__QueueDoubleEnded.reserve(minimum: Index::Index<E>.Count) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                "__QueueDoubleEnded.reserve(minimum: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
                 expected: 0
             ) {
-                growing.reserve(minimum: sixteen)
+                growing.reserve(minimum: .init(clamping: sixteen))
             }
             Self.record(
-                "__QueueDoubleEnded.reserve(minimum: Index::Index<E>.Count) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                "__QueueDoubleEnded.reserve(minimum: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
                 expected: 0
             ) {
-                shared.reserve(minimum: sixteen)
+                shared.reserve(minimum: .init(clamping: sixteen))
             }
             Self.record(
                 "__QueueDoubleEnded.removeAll(capacity: Buffer.Retention) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
@@ -263,7 +263,7 @@
                 Benchmark.consume(hasher.finalize())
             }
             Self.record("__QueueDoubleEnded.take()", expected: 1) {
-                Benchmark.consume(Growing(minimumCapacity: .zero).take().count)
+                Benchmark.consume(Growing(minimumCapacity: .init(clamping: .zero)).take().count)
             }
         }
     }

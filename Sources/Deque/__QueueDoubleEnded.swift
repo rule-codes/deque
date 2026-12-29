@@ -36,20 +36,20 @@ extension __QueueDoubleEnded where S: ~Copyable {
 
     @inlinable
     public init<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        minimumCapacity: Index::Index<E>.Count = .zero
+        minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity = .init(clamping: .zero)
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
         self.init(store: S(minimumCapacity: minimumCapacity))
     }
 
     @inlinable
-    public init<E: ~Copyable>(capacity: Index::Index<E>.Count)
+    public init<E: ~Copyable>(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity)
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
         self.init(store: S(minimumCapacity: capacity))
     }
 
     @inlinable
-    public init<E>(minimumCapacity: Index::Index<E>.Count = .zero)
+    public init<E>(minimumCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity = .init(clamping: .zero))
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
@@ -63,7 +63,7 @@ extension __QueueDoubleEnded where S: ~Copyable {
     }
 
     @inlinable
-    public init<E: ~Copyable>(minimumCapacity: Index::Index<E>.Count = .zero)
+    public init<E: ~Copyable>(minimumCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity = .init(clamping: .zero))
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
@@ -77,7 +77,7 @@ extension __QueueDoubleEnded where S: ~Copyable {
     }
 
     @inlinable
-    public init<E>(capacity: Index::Index<E>.Count)
+    public init<E>(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
@@ -91,7 +91,7 @@ extension __QueueDoubleEnded where S: ~Copyable {
     }
 
     @inlinable
-    public init<E: ~Copyable>(capacity: Index::Index<E>.Count)
+    public init<E: ~Copyable>(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
@@ -280,7 +280,7 @@ extension __QueueDoubleEnded where S: ~Copyable {
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
         store.removeAll()
         if capacity == .released {
-            store = S(minimumCapacity: .zero)
+            store = S()
         }
     }
 
@@ -299,7 +299,9 @@ extension __QueueDoubleEnded where S: ~Copyable {
             store.modify { ring in ring.removeAll() }
             return
         }
-        let minimum: Index::Index<E>.Count = capacity == .kept ? store.capacity : .zero
+        let minimum = Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity(
+            clamping: capacity == .kept ? store.capacity : .zero
+        )
         self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring(
                 minimumCapacity: minimum
@@ -318,7 +320,7 @@ extension __QueueDoubleEnded where S: ~Copyable {
         }
         self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded(
-                minimumCapacity: store.capacity
+                minimumCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity(clamping: store.capacity)
             )
         )
     }
@@ -328,14 +330,14 @@ extension __QueueDoubleEnded where S: ~Copyable {
 
     @inlinable
     public mutating func reserve<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        minimum: Index::Index<E>.Count
+        minimum: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
         store.reserve(minimum: minimum)
     }
 
     @inlinable
-    public mutating func reserve<E: ~Copyable>(minimum: Index::Index<E>.Count)
+    public mutating func reserve<E: ~Copyable>(minimum: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {

@@ -5,6 +5,7 @@ import Deque_Small
 import Index
 import Memory_Small
 import Queue
+import Storage
 import Testing
 
 enum `Deque.Small Tests` {}
@@ -19,7 +20,7 @@ extension `Deque.Small Tests` {
         @Test
         func `the door resolves and is FIFO across the inline→heap spill (byte budget)`() {
 
-            var d = Queue<Int>.DoubleEnded.Small<64>(minimumCapacity: 4)
+            var d = Queue<Int>.DoubleEnded.Small<64>(minimumCapacity: .init(clamping: 4))
             let empty = d.isEmpty
             #expect(empty)
 
@@ -46,7 +47,7 @@ extension `Deque.Small Tests` {
             #expect(d.pop(from: .back) == 2)
             #expect(d.count == Index<Int>.Count(1))
 
-            d.reserve(minimum: Index<Int>.Count(32))
+            d.reserve(minimum: .init(clamping: 32))
             #expect(d.capacity >= Index<Int>.Count(32))
 
             var copy = d.clone()
@@ -66,7 +67,7 @@ extension `Deque.Small Tests` {
 
             let census = Model.Census()
             do {
-                var d = Queue<Model.Element.Tracked>.DoubleEnded.Small<64>(minimumCapacity: 2)
+                var d = Queue<Model.Element.Tracked>.DoubleEnded.Small<64>(minimumCapacity: .init(clamping: 2))
                 d.push(Model.Element.Tracked(id: 1, census: census), to: .back)
                 d.push(Model.Element.Tracked(id: 2, census: census), to: .back)
                 d.push(Model.Element.Tracked(id: 0, census: census), to: .front)

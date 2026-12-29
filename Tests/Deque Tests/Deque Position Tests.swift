@@ -103,7 +103,7 @@ struct `Deque Position Tests` {
 
     @Test(arguments: Model.seeds(default: [0x2, 0xD0_0D, 0xBEE_F00D]))
     func `the bounded deque follows an array and gives back what does not fit`(seed: UInt64) {
-        let deque = Fixed<Int>(capacity: 9)
+        let deque = Fixed<Int>(capacity: .init(clamping: 9))
         let limit = Int(deque.capacity.underlying.rawValue)
         follow(
             seed: seed,
@@ -135,7 +135,7 @@ struct `Deque Position Tests` {
 
     @Test(arguments: Model.seeds(default: [0x4, 0xD0_0D, 0xBEE_F00D]))
     func `a copy of the shared bounded deque keeps its elements through every later write`(seed: UInt64) {
-        let deque = SharedFixed<Int>(capacity: 9)
+        let deque = SharedFixed<Int>(capacity: .init(clamping: 9))
         var sibling = deque
         var expected: [Int] = []
         follow(
@@ -220,7 +220,7 @@ struct `Deque Position Tests` {
 
     @Test
     func `a fixed deque hands back what it cannot insert`() {
-        var deque = Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Ring.Bounded>(capacity: 2)
+        var deque = Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Ring.Bounded>(capacity: .init(clamping: 2))
         #expect(deque.insert(1, at: Index<Int>(_unchecked: Ordinal(1))) == 1)
         #expect(deque.count == 0)
     }

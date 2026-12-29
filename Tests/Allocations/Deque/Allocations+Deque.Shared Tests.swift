@@ -18,10 +18,10 @@
         @Test
         func `Deque init shared minimum capacity by hand`() {
             Self.record(
-                "__QueueDoubleEnded.init(minimumCapacity: Index::Index<E>.Count) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                "__QueueDoubleEnded.init(minimumCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
                 expected: 2
             ) {
-                let made = Shared(minimumCapacity: 4)
+                let made = Shared(minimumCapacity: .init(clamping: 4))
                 Benchmark.consume(made.capacity)
             }
         }

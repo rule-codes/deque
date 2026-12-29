@@ -35,7 +35,7 @@ extension `Deque Tests` {
         @Test
         func `the direct growable-ring column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
-                makeEmpty: { GrowableRing<Int>(minimumCapacity: Index<Int>.Count(4)) },
+                makeEmpty: { GrowableRing<Int>(minimumCapacity: .init(clamping: 4)) },
                 element: { $0 }
             )
             #expect(violations.isEmpty, "\(violations)")
@@ -44,7 +44,7 @@ extension `Deque Tests` {
         @Test
         func `the direct bounded-ring column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
-                makeEmpty: { BoundedRing<Int>(minimumCapacity: Index<Int>.Count(4)) },
+                makeEmpty: { BoundedRing<Int>(minimumCapacity: .init(clamping: 4)) },
                 element: { $0 }
             )
             #expect(violations.isEmpty, "\(violations)")
@@ -54,7 +54,7 @@ extension `Deque Tests` {
         func `the shared growable-ring column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
-                    Buffer<GrowableRing<Int>>.Shared(GrowableRing<Int>(minimumCapacity: Index<Int>.Count(4)))
+                    Buffer<GrowableRing<Int>>.Shared(GrowableRing<Int>(minimumCapacity: .init(clamping: 4)))
                 },
                 element: { $0 }
             )
@@ -64,7 +64,7 @@ extension `Deque Tests` {
         @Test
         func `the shared bounded-ring column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
-                makeEmpty: { Buffer<BoundedRing<Int>>.Shared(BoundedRing<Int>(minimumCapacity: Index<Int>.Count(4))) },
+                makeEmpty: { Buffer<BoundedRing<Int>>.Shared(BoundedRing<Int>(minimumCapacity: .init(clamping: 4))) },
                 element: { $0 }
             )
             #expect(violations.isEmpty, "\(violations)")
@@ -81,7 +81,7 @@ extension `Deque Tests` {
 
         @Test
         func `pushes and pops at both ends; wrap-safe order`() {
-            var d = MoveDeque<Int>(minimumCapacity: 4)
+            var d = MoveDeque<Int>(minimumCapacity: .init(clamping: 4))
             d.push(2, to: .back)
             d.push(1, to: .front)
             d.push(3, to: .back)
@@ -99,7 +99,7 @@ extension `Deque Tests` {
 
         @Test
         func `peek at both ends; take aliases pop; forEach walks front-to-back`() {
-            var d = MoveDeque<Int>(minimumCapacity: 4)
+            var d = MoveDeque<Int>(minimumCapacity: .init(clamping: 4))
             d.push(10, to: .back)
             d.push(20, to: .back)
             d.push(5, to: .front)
@@ -121,7 +121,7 @@ extension `Deque Tests` {
 
         @Test
         func `the bounded column carries the fixed contract at both ends`() {
-            var d = FixedDeque<Int>(capacity: 2)
+            var d = FixedDeque<Int>(capacity: .init(clamping: 2))
             let first = d.push(1, to: .back)
             #expect(first == nil)
             let second = d.push(0, to: .front)
@@ -141,9 +141,9 @@ extension `Deque Tests` {
 
         @Test
         func `clear and reserve reshape; clone detaches the direct column`() {
-            var d = MoveDeque<Int>(minimumCapacity: 2)
+            var d = MoveDeque<Int>(minimumCapacity: .init(clamping: 2))
             d.push(1, to: .back)
-            d.reserve(minimum: Index<Int>.Count(8))
+            d.reserve(minimum: .init(clamping: 8))
             let grown = d.capacity >= Index<Int>.Count(8)
             #expect(grown)
             var c = d.clone()
@@ -159,7 +159,7 @@ extension `Deque Tests` {
 
         @Test
         func `an empty deque has nothing to peek at`() {
-            let d = MoveDeque<Int>(minimumCapacity: 4)
+            let d = MoveDeque<Int>(minimumCapacity: .init(clamping: 4))
             let front = d.peek(at: .front)
             let back = d.peek(at: .back)
             #expect(front == nil)
@@ -168,7 +168,7 @@ extension `Deque Tests` {
 
         @Test
         func `removeAll keeps the capacity or releases it, as asked`() {
-            var d = MoveDeque<Int>(minimumCapacity: 32)
+            var d = MoveDeque<Int>(minimumCapacity: .init(clamping: 32))
             let reserved = d.capacity
             d.push(1, to: .back)
             d.removeAll(capacity: .kept)
@@ -186,7 +186,7 @@ extension `Deque Tests` {
 
         @Test
         func `clone and removeAll of the bounded column leave the other copy alone`() {
-            var d = FixedDeque<Int>(capacity: 4)
+            var d = FixedDeque<Int>(capacity: .init(clamping: 4))
             _ = d.push(1, to: .back)
             _ = d.push(2, to: .back)
             let c = d.clone()
@@ -205,7 +205,7 @@ extension `Deque Tests` {
 
         @Test
         func `take gives back the column with its elements in order`() {
-            var d = MoveDeque<Int>(minimumCapacity: 4)
+            var d = MoveDeque<Int>(minimumCapacity: .init(clamping: 4))
             d.push(2, to: .back)
             d.push(1, to: .front)
             var rebuilt = MoveDeque<Int>(store: d.take())
@@ -225,7 +225,7 @@ extension `Deque Tests` {
 
         @Test
         func `pushes at both ends detach from siblings through the box`() {
-            var d1 = CoWDeque<Int>(minimumCapacity: 4)
+            var d1 = CoWDeque<Int>(minimumCapacity: .init(clamping: 4))
             d1.push(2, to: .back)
             let d2 = d1
             d1.push(1, to: .front)
@@ -241,7 +241,7 @@ extension `Deque Tests` {
 
         @Test
         func `pops detach; generic clone always detaches; carriers chain via S5`() {
-            var d1 = CoWDeque<Int>(minimumCapacity: 4)
+            var d1 = CoWDeque<Int>(minimumCapacity: .init(clamping: 4))
             d1.push(1, to: .back)
             d1.push(2, to: .back)
             let d2 = d1
@@ -250,9 +250,9 @@ extension `Deque Tests` {
             let theirs = d2.count
             #expect(theirs == Index<Int>.Count(2))
 
-            var x = CoWDeque<Int>(minimumCapacity: 2)
+            var x = CoWDeque<Int>(minimumCapacity: .init(clamping: 2))
             x.push(1, to: .back)
-            var y = CoWDeque<Int>(minimumCapacity: 8)
+            var y = CoWDeque<Int>(minimumCapacity: .init(clamping: 8))
             y.push(1, to: .back)
             #expect(x == y)
             y.push(2, to: .back)
@@ -266,10 +266,10 @@ extension `Deque Tests` {
 
         @Test
         func `equal deques of different capacity hash alike`() {
-            var x = CoWDeque<Int>(minimumCapacity: 2)
+            var x = CoWDeque<Int>(minimumCapacity: .init(clamping: 2))
             x.push(2, to: .back)
             x.push(1, to: .front)
-            var y = CoWDeque<Int>(minimumCapacity: 8)
+            var y = CoWDeque<Int>(minimumCapacity: .init(clamping: 8))
             y.push(1, to: .back)
             y.push(2, to: .back)
             #expect(x == y)
@@ -278,10 +278,10 @@ extension `Deque Tests` {
 
         @Test
         func `reserve detaches and keeps the elements of both siblings`() {
-            var a = CoWDeque<Int>(minimumCapacity: 2)
+            var a = CoWDeque<Int>(minimumCapacity: .init(clamping: 2))
             a.push(1, to: .back)
             let b = a
-            a.reserve(minimum: Index<Int>.Count(64))
+            a.reserve(minimum: .init(clamping: 64))
             #expect(a.capacity >= Index<Int>.Count(64))
             #expect(b.capacity < Index<Int>.Count(64))
             #expect(a == b)
@@ -289,7 +289,7 @@ extension `Deque Tests` {
 
         @Test
         func `removeAll empties a unique box in place and leaves a sibling untouched`() {
-            var a = CoWDeque<Int>(minimumCapacity: 32)
+            var a = CoWDeque<Int>(minimumCapacity: .init(clamping: 32))
             a.push(1, to: .back)
             let reserved = a.capacity
             a.removeAll()
@@ -306,7 +306,7 @@ extension `Deque Tests` {
 
         @Test
         func `removeAll keeps the capacity while a sibling holds the elements`() {
-            var a = CoWDeque<Int>(minimumCapacity: 32)
+            var a = CoWDeque<Int>(minimumCapacity: .init(clamping: 32))
             let reserved = a.capacity
             a.push(1, to: .back)
             let b = a
@@ -318,7 +318,7 @@ extension `Deque Tests` {
 
         @Test
         func `a deque without siblings releases its capacity when asked`() {
-            var a = CoWDeque<Int>(minimumCapacity: 32)
+            var a = CoWDeque<Int>(minimumCapacity: .init(clamping: 32))
             let reserved = a.capacity
             a.push(1, to: .back)
             a.removeAll(capacity: .released)
@@ -328,7 +328,7 @@ extension `Deque Tests` {
 
         @Test
         func `a clone shares its storage with no one`() {
-            var a = CoWDeque<Int>(minimumCapacity: 2)
+            var a = CoWDeque<Int>(minimumCapacity: .init(clamping: 2))
             a.push(1, to: .back)
             var column = a.clone().take()
             let isAlone = column.isUnique
@@ -338,7 +338,7 @@ extension `Deque Tests` {
 
         @Test
         func `drain leaves a sibling its elements`() {
-            var a = CoWDeque<Int>(minimumCapacity: 2)
+            var a = CoWDeque<Int>(minimumCapacity: .init(clamping: 2))
             a.push(1, to: .back)
             a.push(2, to: .back)
             let b = a
@@ -351,7 +351,7 @@ extension `Deque Tests` {
 
         @Test
         func `the shared bounded column refuses a push when full and detaches from its sibling`() {
-            var a = FixedCoWDeque<Int>(capacity: 2)
+            var a = FixedCoWDeque<Int>(capacity: .init(clamping: 2))
             let accepted = a.push(1, to: .back)
             #expect(accepted == nil)
             let b = a
@@ -383,7 +383,7 @@ extension `Deque Tests` {
         func `move-only elements at both ends tear down exactly once`() {
             let census = Model.Census()
             do {
-                var d = MoveDeque<Tracked>(minimumCapacity: 4)
+                var d = MoveDeque<Tracked>(minimumCapacity: .init(clamping: 4))
                 d.push(Tracked(id: 2, census: census), to: .back)
                 d.push(Tracked(id: 1, census: census), to: .front)
                 d.push(Tracked(id: 3, census: census), to: .back)
@@ -402,7 +402,7 @@ extension `Deque Tests` {
         func `the boxed lane tears down via the box drain`() {
             let census = Model.Census()
             do {
-                var d = CoWDeque<Tracked>(minimumCapacity: 2)
+                var d = CoWDeque<Tracked>(minimumCapacity: .init(clamping: 2))
                 d.push(Tracked(id: 7, census: census), to: .back)
                 d.push(Tracked(id: 8, census: census), to: .front)
                 let n = d.count
@@ -415,7 +415,7 @@ extension `Deque Tests` {
         func `the boxed bounded lane tears down via the box drain`() {
             let census = Model.Census()
             do {
-                var d = FixedCoWDeque<Tracked>(capacity: 2)
+                var d = FixedCoWDeque<Tracked>(capacity: .init(clamping: 2))
                 let first = d.push(Tracked(id: 7, census: census), to: .back) == nil
                 let second = d.push(Tracked(id: 8, census: census), to: .front) == nil
                 #expect(first)
@@ -435,9 +435,9 @@ extension `Deque Tests` {
 
         @Test
         func `sendable composes through the columns`() {
-            let a = MoveDeque<Int>(minimumCapacity: 1)
+            let a = MoveDeque<Int>(minimumCapacity: .init(clamping: 1))
             requireSendable(a)
-            let b = CoWDeque<Int>(minimumCapacity: 1)
+            let b = CoWDeque<Int>(minimumCapacity: .init(clamping: 1))
             requireSendable(b)
             #expect(Bool(true))
         }
@@ -445,3 +445,42 @@ extension `Deque Tests` {
 }
 
 private func requireSendable<T: Sendable & ~Copyable>(_ value: borrowing T) {}
+
+private typealias Slots = HeapStorage<Int>.Capacity
+
+extension `Deque Tests` {
+    @Suite
+    struct `Deque Capacity Tests` {
+        @Test
+        func `a growing deque refuses a capacity too large for the address space`() {
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                _ = MoveDeque<Int>(minimumCapacity: try Slots(Index<Int>.Count(UInt.max))).count
+            }
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                var deque = MoveDeque<Int>()
+                deque.reserve(minimum: try Slots(Index<Int>.Count(UInt.max)))
+            }
+        }
+
+        @Test
+        func `a shared deque refuses a capacity too large for the address space`() {
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                _ = CoWDeque<Int>(minimumCapacity: try Slots(Index<Int>.Count(UInt.max))).count
+            }
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                var deque = CoWDeque<Int>()
+                deque.reserve(minimum: try Slots(Index<Int>.Count(UInt.max)))
+            }
+        }
+
+        @Test
+        func `a bounded deque refuses a capacity too large for the address space`() {
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                _ = FixedDeque<Int>(capacity: try Slots(Index<Int>.Count(UInt.max))).count
+            }
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                _ = FixedCoWDeque<Int>(capacity: try Slots(Index<Int>.Count(UInt.max))).count
+            }
+        }
+    }
+}
