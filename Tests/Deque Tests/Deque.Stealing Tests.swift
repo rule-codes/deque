@@ -4,6 +4,7 @@
     import Index
     import Queue
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     enum `Deque.Stealing Tests` {}
@@ -65,7 +66,7 @@
                 #expect(deque.count == .zero)
             }
 
-            @Test(.timeLimit(.minutes(1)), arguments: [UInt(Int.max), UInt(Int.max) + 2, UInt.max])
+            @Test(.hang, arguments: [UInt(Int.max), UInt(Int.max) + 2, UInt.max])
             func `a capacity that no memory can hold traps in the allocation`(number: UInt) async {
                 await #expect(processExitsWith: .failure) { [number] in
                     _ = Stealing(capacity: Index<Int>.Count(number))
@@ -135,7 +136,7 @@
 
         @Suite
         struct Integration {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `the last element goes to the owner or to a thief, never to both`() async {
                 let rounds = 300_000
                 let deque = __QueueDoubleEndedStealing<Wide>(capacity: Index<Wide>.Count(2))
@@ -171,7 +172,7 @@
                 #expect(all.sorted { $0.first < $1.first } == (0..<rounds).map(Wide.init))
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `with one owner and several thieves each element leaves once`() async {
                 let total = 100_000
                 let deque = Stealing(capacity: Index<Int>.Count(64))
