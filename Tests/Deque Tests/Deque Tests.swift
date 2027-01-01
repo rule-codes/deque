@@ -73,7 +73,7 @@ extension `Deque Tests` {
 }
 
 extension `Deque Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Deque Core Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -217,7 +217,7 @@ extension `Deque Tests` {
 }
 
 extension `Deque Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Deque CoW Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
