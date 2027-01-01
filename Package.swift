@@ -114,7 +114,7 @@ let package = Package(
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Tagged", package: "tagged"),
-                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Stealing"])),
             ]
         ),
     ],
